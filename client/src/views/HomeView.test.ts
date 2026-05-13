@@ -221,12 +221,48 @@ describe('ASR-01: worker lifecycle', () => {
     expect(WorkerConstructor).toHaveBeenCalledTimes(1)
   })
 
-  it('Test 3: isTranscribing is set to true when worker is processing audio', async () => {
-    const wrapper = mount(HomeView)
+  it('Test 3: isTranscribing is set to true when audio is submitted to the worker', async () => {
+    const mockStream = { getTracks: vi.fn(() => [{ stop: vi.fn() }]) }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
 
-    // Set isTranscribing directly (simulating the state the worker sets)
-    ;(wrapper.vm as { isTranscribing: boolean }).isTranscribing = true
+    const wrapper = mount(HomeView)
+    const recordBtn = wrapper.find('[aria-label="Start recording"]')
+
+    // First click: creates worker, starts model load
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate worker ready → triggers startRecording
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { isRecording: boolean }).isRecording).toBe(true)
+
+    // Stop recording — triggers onstop callback which submits audio to worker
+    const mockRecorder = (window.MediaRecorder as ReturnType<typeof vi.fn>).mock.results[0]?.value
+    await wrapper.find('[aria-label="Stop recording"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate the onstop callback with audio data
+    if (mockRecorder?.onstop) {
+      // Mock blobToFloat32Array: AudioContext.decodeAudioData is already mocked in beforeEach
+      window.AudioContext = vi.fn(function () {
+        return {
+          decodeAudioData: vi.fn().mockResolvedValue({
+            sampleRate: 16000,
+            length: 1024,
+            getChannelData: vi.fn(() => new Float32Array(1024)),
+          }),
+          close: vi.fn().mockResolvedValue(undefined),
+        }
+      }) as unknown as typeof AudioContext
+
+      await mockRecorder.onstop()
+      await wrapper.vm.$nextTick()
+    }
 
     expect((wrapper.vm as { isTranscribing: boolean }).isTranscribing).toBe(true)
   })

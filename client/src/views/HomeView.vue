@@ -242,7 +242,8 @@ async function startRecording() {
     ) {
       micDenied.value = true
     } else {
-      console.error('startRecording failed:', err)
+      asrError.value = 'Failed to start recording. Please try again.'
+      pushToast('Recording failed to start', 'error', -1)
     }
   } finally {
     startInProgress = false
@@ -266,8 +267,8 @@ async function stopRecording() {
         pushToast('Transcribing...', 'info', 3000)
       }
     } catch (err: unknown) {
-      console.error('blobToFloat32Array failed:', err)
       asrError.value = 'Audio conversion failed. Please try again.'
+      pushToast('Audio conversion failed', 'error', -1)
     }
   }
 
@@ -298,6 +299,12 @@ async function toggleRecording() {
     downloadProgress.value = 0
     asrWorker = new Worker(new URL('../workers/asr.worker.ts', import.meta.url), { type: 'module' })
     asrWorker.onmessage = handleWorkerMessage
+    asrWorker.onerror = (event: ErrorEvent) => {
+      isLoadingModel.value = false
+      asrError.value = `Worker failed to load: ${event.message}`
+      asrWorker = null
+      pushToast('Worker initialization failed', 'error', -1)
+    }
     asrWorker.postMessage({ type: 'load' })
     isLoadingModel.value = true
     // Recording auto-starts when { status: 'ready' } arrives (D-06)

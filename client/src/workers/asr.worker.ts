@@ -62,13 +62,37 @@ export class PipelineSingleton {
   }
 }
 
+const fileProgress = new Map<string, { loaded: number; total: number }>()
+
+function aggregateProgress(x: { status: string; file?: string; loaded?: number; total?: number }): void {
+  self.postMessage(x)
+  if (x.status === 'progress' && x.file && x.loaded != null && x.total != null) {
+    fileProgress.set(x.file, { loaded: x.loaded, total: x.total })
+    let totalLoaded = 0
+    let totalSize = 0
+    for (const entry of fileProgress.values()) {
+      totalLoaded += entry.loaded
+      totalSize += entry.total
+    }
+    const pct = totalSize > 0 ? (totalLoaded / totalSize) * 100 : 0
+    self.postMessage({
+      status: 'progress_total',
+      name: 'model',
+      progress: pct,
+      loaded: totalLoaded,
+      total: totalSize,
+    } satisfies WorkerOutMessage)
+  }
+}
+
 export async function handleMessage(event: MessageEvent<WorkerInMessage>): Promise<void> {
   const { type } = event.data
 
   if (type === 'load') {
+    fileProgress.clear()
     try {
       await PipelineSingleton.getInstance((x) => {
-        self.postMessage(x) // progress updates (status: 'initiate', 'progress', 'done')
+        aggregateProgress(x as { status: string; file?: string; loaded?: number; total?: number })
       })
       self.postMessage({ status: 'ready', device: PipelineSingleton.device } satisfies WorkerOutMessage)
     } catch (err: unknown) {

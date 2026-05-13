@@ -25,7 +25,12 @@ Prove to the customer that production-quality voice-to-text input — in German 
 
 ### Active
 
-(None — next milestone requirements TBD)
+<!-- Current scope: v1.1 Docker Deployment -->
+
+- [ ] Docker-Compose-Stack für Produktionsdeployment auf Linux-Server
+- [ ] Multi-stage Dockerfile (Vite Build + Nginx)
+- [ ] Nginx-Konfiguration für SPA-Routing
+- [ ] Deployment-Dokumentation
 
 ### Out of Scope
 
@@ -35,6 +40,17 @@ Prove to the customer that production-quality voice-to-text input — in German 
 - Mobile-native app — browser-first only
 - Real-time streaming transcription — transcribe after recording stops, not word-by-word
 - Offline mode — model download requires initial network access
+
+## Current Milestone: v1.1 Docker Deployment
+
+**Goal:** Die bestehende Vue-App als Docker-Compose-Stack bereitstellen, sodass beliebige Clients sie über das Internet erreichen und nutzen können.
+
+**Target features:**
+- Multi-stage Dockerfile (Vite Build + Nginx)
+- docker-compose.yml für den Stack
+- Nginx-Konfiguration für SPA-Routing (History-Mode-Fallback)
+- Produktions-Build-Optimierung
+- Deployment-Dokumentation für Linux-Server
 
 ## Context
 
@@ -86,4 +102,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-13 after v1.0 milestone*
+*Last updated: 2026-05-13 after v1.1 milestone start*

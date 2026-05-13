@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: Awaiting next milestone
-stopped_at: Completed 04-02-PLAN.md — useAsr composable, HomeView refactor, BACKENDS.md, human verification approved
-last_updated: "2026-05-13T19:29:11.042Z"
-last_activity: 2026-05-13 — Milestone v1.0 completed and archived
+milestone: v1.1
+milestone_name: Docker Deployment
+status: planning
+last_updated: "2026-05-13T19:42:56.707Z"
+last_activity: 2026-05-13
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -105,10 +104,10 @@ Items acknowledged and deferred at milestone close on 2026-05-13:
 
 ## Current Position
 
-Phase: Milestone v1.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-05-13 — Milestone v1.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-05-13 — Milestone v1.1 started
 
 ## Operator Next Steps
 

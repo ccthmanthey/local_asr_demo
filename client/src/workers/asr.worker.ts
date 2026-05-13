@@ -56,7 +56,7 @@ export async function handleMessage(event: MessageEvent<WorkerInMessage>): Promi
     const { audio } = event.data
     try {
       const transcriber = await PipelineSingleton.getInstance()
-      const result = await transcriber(audio, { sampling_rate: 16000 }) as { text: string }
+      const result = await transcriber(audio, { sampling_rate: 16000, task: 'transcribe' }) as { text: string }
       self.postMessage({ status: 'complete', text: result.text } satisfies WorkerOutMessage)
     } catch (err: unknown) {
       self.postMessage({ status: 'error', message: String(err) } satisfies WorkerOutMessage)

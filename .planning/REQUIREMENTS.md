@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to a roadmap phase.
 
 ### Audio Capture
 
-- [ ] **AUDIO-01**: User can start and stop audio recording with a single button click
-- [ ] **AUDIO-02**: App requests microphone permission and explains clearly if denied
-- [ ] **AUDIO-03**: A visual indicator shows the microphone is capturing audio while recording is active
+- [x] **AUDIO-01**: User can start and stop audio recording with a single button click
+- [x] **AUDIO-02**: App requests microphone permission and explains clearly if denied
+- [x] **AUDIO-03**: A visual indicator shows the microphone is capturing audio while recording is active
 
 ### ASR Engine
 
@@ -59,9 +59,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUDIO-01 | Phase 1 | Pending |
-| AUDIO-02 | Phase 1 | Pending |
-| AUDIO-03 | Phase 1 | Pending |
+| AUDIO-01 | Phase 1 | Complete |
+| AUDIO-02 | Phase 1 | Complete |
+| AUDIO-03 | Phase 1 | Complete |
 | ASR-01 | Phase 2 | Pending |
 | ASR-02 | Phase 2 | Pending |
 | UI-01 | Phase 2 | Pending |

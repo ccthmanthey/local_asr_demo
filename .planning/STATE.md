@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-scaffold-recording/01-02-PLAN.md (Monorepo scaffold)
-last_updated: "2026-05-13T09:51:35.047Z"
+stopped_at: Completed 01-scaffold-recording/01-03-PLAN.md (Full implementation vertical slice)
+last_updated: "2026-05-13T12:10:00.000Z"
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
-  percent: 50
+  completed_plans: 3
+  percent: 75
 ---
 
 # Project State
@@ -20,13 +20,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-13)
 
 **Core value:** Prove that production-quality voice dictation (German + English) can run privately, entirely in the browser, with no external dependencies.
-**Current focus:** Phase 1 — Executing (01-01, 01-02 complete; 01-03 next)
+**Current focus:** Phase 1 — Executing (01-01, 01-02, 01-03 complete; 01-04 next)
 
 ## Phase Progress
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 1 | Scaffold & Recording | ◆ In Progress (2/4 plans) | 4 |
+| 1 | Scaffold & Recording | ◆ In Progress (3/4 plans) | 4 |
 | 2 | Whisper Integration | ○ Pending | — |
 | 3 | UX Polish | ○ Pending | — |
 | 4 | Architecture Cleanup | ○ Pending | — |
@@ -38,7 +38,7 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 | Wave | Plans | What it builds | Status |
 |------|-------|----------------|--------|
 | 1 | 01-01, 01-02 | Wave 0 test stubs (parallel) + Monorepo scaffold | complete |
-| 2 | 01-03 | Full implementation: Vuetify plugin, LevelBars, HomeView | pending |
+| 2 | 01-03 | Full implementation: Vuetify plugin, LevelBars, HomeView | complete |
 | 3 | 01-04 | Human verification checkpoint | pending |
 
 ## Decisions
@@ -52,15 +52,23 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - tsconfig.node.json uses target ESNext + lib ESNext + types: ["node"] for Vite/Vitest node type resolution
 - tsconfig.json uses files: [] + references-only to prevent TS6305 errors from Wave 0 test stubs
 - Test files excluded from tsconfig.app.json so Wave 0 stubs do not block type-check
+- Vuetify plugin: defaultTheme explicitly set to light — Vuetify 4 changed default from light to system (D-04)
+- Local script-setup reactive state used in HomeView — no Pinia store for Phase 1 scope
+- AudioContext created inside startRecording() click handler to satisfy Chrome autoplay policy (T-03-03)
+- stopRecording calls getTracks().forEach(t => t.stop()) to release mic indicator (T-03-04)
+- VMain and VAlert stubbed in test-setup.ts — VMain needs layout provider, VAlert type prop not a DOM attribute
+- Reflect.construct patched in test-setup.ts — Vitest 4 changed behavior for vi.fn(arrowFn) with new operator (arrow fns cannot be constructors via Reflect.construct); patch falls back to calling arrow fn directly
+- getByteFrequencyData existence guard added to LevelBars.vue for mock-resilient rAF loop
 
 ## Last Session
 
-- **Timestamp:** 2026-05-13T10:10:00Z
-- **Stopped at:** Completed 01-scaffold-recording/01-02-PLAN.md (Monorepo scaffold)
-- **Resume:** Execute 01-03-PLAN.md (Full implementation: Vuetify plugin, LevelBars, HomeView)
+- **Timestamp:** 2026-05-13T12:10:00Z
+- **Stopped at:** Completed 01-scaffold-recording/01-03-PLAN.md (Full implementation vertical slice)
+- **Resume:** Execute 01-04-PLAN.md (Human verification checkpoint)
 
 ---
 *Initialized: 2026-05-13*
 *Phase 1 planned: 2026-05-13*
 *01-01 executed: 2026-05-13*
 *01-02 executed: 2026-05-13*
+*01-03 executed: 2026-05-13*

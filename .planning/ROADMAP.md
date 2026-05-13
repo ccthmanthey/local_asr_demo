@@ -24,12 +24,12 @@
 **Goal:** A working Vue 3 + Vuetify 4 app with microphone recording that compiles, runs, and lets the user record audio — no ASR yet.
 **Mode:** mvp
 **Requirements:** AUDIO-01, AUDIO-02, AUDIO-03
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 - [x] 01-01-PLAN.md — Wave 0 test stubs: vitest config, HomeView.test.ts (AUDIO-01, AUDIO-02), LevelBars.test.ts (AUDIO-03)
 - [x] 01-02-PLAN.md — Monorepo scaffold: root package.json, client/ + server/ config files, all dependencies installed
-- [ ] 01-03-PLAN.md — Implementation: Vuetify plugin, App bootstrap, LevelBars component, HomeView recording UI
+- [x] 01-03-PLAN.md — Implementation: Vuetify plugin, App bootstrap, LevelBars component, HomeView recording UI (all 9 tests pass)
 - [ ] 01-04-PLAN.md — Human verify: visual check, mic recording, level bar animation, permission denial flow
 
 **Success Criteria:**

@@ -89,6 +89,14 @@ Plans:
 **Goal:** The ASR backend is hidden behind a clean interface, documented so a developer can swap in a local Node.js/whisper.cpp server with minimal changes.
 **Mode:** mvp
 **Requirements:** ASR-04
+**Plans:** 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — AsrBackend interface, BrowserAsrBackend, createBackend factory, env.d.ts, .env.example, unit tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — useAsr composable, HomeView refactor, test migration, BACKENDS.md documentation, human verification
 
 **Success Criteria:**
 1. A defined TypeScript interface (e.g., `AsrBackend`) decouples the UI from the `@huggingface/transformers` implementation — a different backend can be plugged in by implementing the interface
@@ -122,3 +130,4 @@ Plans:
 *Updated: 2026-05-13 — Phase 2 plans added*
 *Updated: 2026-05-13 — Phase 2 complete (human verification approved, WebGPU acceleration added)*
 *Updated: 2026-05-13 — Phase 3 plans added*
+*Updated: 2026-05-13 — Phase 4 plans added*

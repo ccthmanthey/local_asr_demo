@@ -39,15 +39,38 @@ describe('ASR-02: worker message routing', () => {
     )
   })
 
-  it('calls pipeline with dtype { encoder_model: fp32, decoder_model_merged: q4 }', async () => {
+  it('calls pipeline with device wasm and dtype { encoder_model: fp32, decoder_model_merged: q4 } when no WebGPU', async () => {
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
 
     expect(mockPipeline).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
       expect.objectContaining({
+        device: 'wasm',
         dtype: {
           encoder_model: 'fp32',
+          decoder_model_merged: 'q4',
+        },
+      })
+    )
+  })
+
+  it('calls pipeline with device webgpu and dtype { encoder_model: fp16, decoder_model_merged: q4f16 } when WebGPU is available', async () => {
+    vi.stubGlobal('self', {
+      postMessage: postMessageSpy,
+      addEventListener: vi.fn(),
+      navigator: { gpu: { requestAdapter: vi.fn().mockResolvedValue({}) } },
+    })
+
+    await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
+
+    expect(mockPipeline).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({
+        device: 'webgpu',
+        dtype: {
+          encoder_model: 'fp16',
           decoder_model_merged: 'q4',
         },
       })

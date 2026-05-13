@@ -8,7 +8,18 @@
             <v-card-text class="d-flex flex-column align-center gap-6">
               <LevelBars :analyser="analyserNode" :active="isRecording" />
               <p v-if="isRecording" class="text-body-2 text-medium-emphasis">Listening...</p>
-              <p v-if="isLoadingModel" class="text-body-2 text-medium-emphasis">Loading model...</p>
+              <div v-if="isLoadingModel" class="w-100">
+                <p class="text-body-2 text-medium-emphasis mb-1">
+                  Loading model{{ downloadProgress > 0 ? `... ${downloadProgress}%` : '...' }}
+                </p>
+                <v-progress-linear
+                  :model-value="downloadProgress"
+                  color="primary"
+                  bg-color="surface-variant"
+                  rounded
+                  height="6"
+                />
+              </div>
               <p v-if="isTranscribing" class="text-body-2 text-medium-emphasis" aria-busy="true">Transcribing...</p>
               <v-btn
                 icon
@@ -38,7 +49,7 @@
                 prominent
                 class="mt-4"
               >
-                Transcription failed. Please try again.
+                {{ asrError }}
               </v-alert>
               <v-textarea
                 v-show="isTranscriptVisible"
@@ -50,12 +61,26 @@
                 label="Transcript"
                 class="mt-4"
               />
+              <v-chip
+                color="success"
+                variant="tonal"
+                size="small"
+                class="mt-2"
+                prepend-icon="mdi-shield-check"
+              >
+                Private — no data leaves your device
+              </v-chip>
             </v-card-text>
           </v-card>
         </v-col>
       </v-row>
     </v-container>
   </v-main>
+  <v-snackbar-queue
+    v-model="toastQueue"
+    location="bottom center"
+    closable
+  />
 </template>
 
 <script setup lang="ts">
@@ -71,6 +96,10 @@ const isLoadingModel = ref<boolean>(false)
 const transcript = ref<string>('')
 const isTranscriptVisible = ref<boolean>(false)
 const asrError = ref<string>('')
+const downloadProgress = ref<number>(0)
+
+interface ToastItem { text: string; color?: string; timeout?: number }
+const toastQueue = ref<ToastItem[]>([])
 
 // ── Non-reactive variables ──────────────────────────────────────────────────
 let mediaRecorder: MediaRecorder | null = null
@@ -123,15 +152,32 @@ async function blobToFloat32Array(blob: Blob): Promise<Float32Array> {
 // ── Worker message handler ──────────────────────────────────────────────────
 
 function handleWorkerMessage(event: MessageEvent): void {
-  const data = event.data as { status: string; text?: string; message?: string }
+  const data = event.data as {
+    status: string
+    text?: string
+    message?: string
+    progress?: number
+    device?: string
+  }
 
-  if (data.status === 'ready') {
+  // Worker's own ready signal has 'device' field; library's ready events do not
+  if (data.status === 'ready' && 'device' in data) {
     workerReady = true
     isLoadingModel.value = false
     // Auto-start recording after model is ready (D-06)
     void startRecording()
     return
   }
+
+  // Aggregate download progress — single percentage for the progress bar (D-02)
+  if (data.status === 'progress_total') {
+    downloadProgress.value = Math.round(data.progress ?? 0)
+    return
+  }
+
+  // Library-level events requiring no action in the UI
+  if (['initiate', 'download', 'done'].includes(data.status)) { return }
+  if (data.status === 'ready' && !('device' in data)) { return }
 
   if (data.status === 'complete') {
     transcript.value = data.text ?? ''
@@ -146,7 +192,6 @@ function handleWorkerMessage(event: MessageEvent): void {
     isTranscribing.value = false
     return
   }
-  // Progress messages (initiate, progress, done) — no action needed for Phase 2
 }
 
 // ── Recording functions ─────────────────────────────────────────────────────
@@ -236,6 +281,7 @@ async function toggleRecording() {
 
   if (!asrWorker) {
     // First click: lazy-init worker and start model loading (D-05)
+    downloadProgress.value = 0
     asrWorker = new Worker(new URL('../workers/asr.worker.ts', import.meta.url), { type: 'module' })
     asrWorker.onmessage = handleWorkerMessage
     asrWorker.postMessage({ type: 'load' })

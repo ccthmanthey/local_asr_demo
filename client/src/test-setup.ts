@@ -26,5 +26,28 @@ config.global.stubs = {
     props: ['modelValue', 'readonly', 'autoGrow', 'rows', 'variant', 'label'],
     template: '<textarea class="v-textarea" :value="modelValue" :readonly="readonly || undefined" :aria-label="label"></textarea>',
   },
+
+  // VProgressLinear: data-value attribute exposes the bound progress value so tests
+  // can assert on the percentage without measuring DOM geometry.
+  VProgressLinear: {
+    props: ['modelValue', 'color', 'bgColor', 'indeterminate', 'rounded', 'height'],
+    template: '<div class="v-progress-linear" :data-value="modelValue"></div>',
+  },
+
+  // VSnackbarQueue: stubbed now so HomeView mounts cleanly once the template
+  // gains the snackbar queue element (Plan 03-01). Toast assertions in Plan 03-02
+  // inspect the toastQueue ref directly rather than the rendered DOM.
+  VSnackbarQueue: {
+    props: ['modelValue'],
+    emits: ['update:modelValue'],
+    template: '<div class="v-snackbar-queue"></div>',
+  },
+
+  // VChip: slot-based stub so test can assert wrapper.find('.v-chip').exists()
+  // and wrapper.html().toContain('Private').
+  VChip: {
+    props: ['color', 'variant', 'size', 'prependIcon'],
+    template: '<div class="v-chip"><slot /></div>',
+  },
 }
 

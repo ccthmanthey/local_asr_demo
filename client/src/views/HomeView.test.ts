@@ -54,7 +54,7 @@ describe('AUDIO-01: record toggle', () => {
 
     // Simulate worker ready — should trigger startRecording → getUserMedia
     if (fakeWorkerForAudio.onmessage) {
-      fakeWorkerForAudio.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+      fakeWorkerForAudio.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
     }
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
@@ -92,7 +92,7 @@ describe('AUDIO-01: record toggle', () => {
 
     // Simulate worker ready — triggers startRecording
     if (fakeWorkerForAudio.onmessage) {
-      fakeWorkerForAudio.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+      fakeWorkerForAudio.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
     }
     // Wait for the async getUserMedia promise to resolve
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -120,7 +120,7 @@ describe('AUDIO-02: mic permission denial', () => {
 
     // Simulate worker ready → triggers startRecording → getUserMedia rejects
     if (fakeW.onmessage) {
-      fakeW.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+      fakeW.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
     }
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
@@ -262,7 +262,7 @@ describe('ASR-01: worker lifecycle', () => {
 
     // Simulate worker ready
     if (fakeWorker.onmessage) {
-      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
     }
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
@@ -338,6 +338,97 @@ describe('UI-01: transcript display', () => {
     await wrapper.vm.$nextTick()
 
     expect((wrapper.vm as { transcript: string }).transcript).toBe(expectedTranscript)
+  })
+})
+
+// ─── ASR-03: Model download progress tests ─────────────────────────────────
+
+describe('ASR-03: model download progress', () => {
+  type FakeWorker = {
+    postMessage: ReturnType<typeof vi.fn>
+    onmessage: ((e: MessageEvent) => void) | null
+    terminate: ReturnType<typeof vi.fn>
+  }
+
+  let fakeWorker: FakeWorker
+
+  beforeEach(() => {
+    fakeWorker = { postMessage: vi.fn(), onmessage: null, terminate: vi.fn() }
+    window.Worker = vi.fn(function () { return fakeWorker }) as unknown as typeof Worker
+    window.AudioContext = vi.fn(function () {
+      return {
+        createMediaStreamSource: vi.fn(() => ({ connect: vi.fn() })),
+        createAnalyser: vi.fn(() => ({ fftSize: 0, smoothingTimeConstant: 0, frequencyBinCount: 128 })),
+        close: vi.fn().mockResolvedValue(undefined),
+      }
+    }) as unknown as typeof AudioContext
+    window.MediaRecorder = vi.fn(function () {
+      return { start: vi.fn(), stop: vi.fn(), ondataavailable: null, onstop: null, mimeType: 'audio/webm' }
+    }) as unknown as typeof MediaRecorder
+  })
+
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('Test ASR-03-1: v-progress-linear is present when isLoadingModel is true', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isLoadingModel: boolean }).isLoadingModel = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('.v-progress-linear').exists()).toBe(true)
+  })
+
+  it('Test ASR-03-2: downloadProgress ref updates to 64 when worker posts progress_total', async () => {
+    const mockStream = { getTracks: () => [] }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
+
+    const wrapper = mount(HomeView)
+    const recordBtn = wrapper.find('[aria-label="Start recording"]')
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'progress_total', name: 'model', progress: 64, loaded: 64, total: 100 } }))
+    }
+    await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { downloadProgress: number }).downloadProgress).toBe(64)
+  })
+
+  it('Test ASR-03-3: downloadProgress resets to 0 on new worker creation', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { downloadProgress: number }).downloadProgress = 50
+    await wrapper.vm.$nextTick()
+
+    const recordBtn = wrapper.find('[aria-label="Start recording"]')
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect((wrapper.vm as { downloadProgress: number }).downloadProgress).toBe(0)
+  })
+})
+
+// ─── UI-03: Privacy indicator tests ────────────────────────────────────────
+
+describe('UI-03: privacy indicator', () => {
+  beforeEach(() => {
+    const fakeWorker = {
+      postMessage: vi.fn(),
+      onmessage: null as ((e: MessageEvent) => void) | null,
+      terminate: vi.fn(),
+    }
+    window.Worker = vi.fn(function () { return fakeWorker }) as unknown as typeof Worker
+  })
+
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('Test UI-03-1: v-chip element exists in initial idle state', () => {
+    const wrapper = mount(HomeView)
+    expect(wrapper.find('.v-chip').exists()).toBe(true)
+  })
+
+  it('Test UI-03-2: rendered HTML contains the text "Private"', () => {
+    const wrapper = mount(HomeView)
+    expect(wrapper.html()).toContain('Private')
   })
 })
 

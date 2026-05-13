@@ -90,12 +90,12 @@ describe('ASR-04: useAsr composable', () => {
     expect(asr.isTranscribing.value).toBe(false)
   })
 
-  it('transcribe sets error on failure', async () => {
+  it('transcribe sets error on failure and re-throws', async () => {
     fakeBackend.transcribe.mockRejectedValue(new Error('transcription failed'))
 
     const asr = useAsr()
     await asr.init()
-    await asr.transcribe(new Blob(['audio']))
+    await expect(asr.transcribe(new Blob(['audio']))).rejects.toThrow('transcription failed')
 
     expect(asr.error.value).toContain('transcription failed')
     expect(asr.isTranscribing.value).toBe(false)

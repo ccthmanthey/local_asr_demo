@@ -67,6 +67,7 @@ export function useAsr() {
       transcript.value = await backend.transcribe(audio)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)
+      throw err // re-throw so callers (e.g., HomeView) can react
     } finally {
       isTranscribing.value = false
     }

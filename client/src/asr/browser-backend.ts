@@ -25,10 +25,20 @@ export class BrowserAsrBackend implements AsrBackend {
    */
   init(onProgress: (percent: number) => void): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      this.worker = new Worker(
-        new URL('../workers/asr.worker.ts', import.meta.url),
-        { type: 'module' }
-      )
+      try {
+        this.worker = new Worker(
+          new URL('../workers/asr.worker.ts', import.meta.url),
+          { type: 'module' }
+        )
+      } catch (err) {
+        reject(err)
+        return
+      }
+
+      const timeout = setTimeout(() => {
+        this.worker?.removeEventListener('message', handler)
+        reject(new Error('Model loading timed out after 120s'))
+      }, 120_000)
 
       const handler = (event: MessageEvent) => {
         const data = event.data as {
@@ -46,6 +56,7 @@ export class BrowserAsrBackend implements AsrBackend {
 
         // Worker's own ready signal includes 'device'; library ready events do not
         if (data.status === 'ready' && 'device' in data) {
+          clearTimeout(timeout)
           this.ready = true
           this.device = data.device ?? 'wasm'
           this.worker?.removeEventListener('message', handler)
@@ -58,6 +69,7 @@ export class BrowserAsrBackend implements AsrBackend {
         if (data.status === 'ready' && !('device' in data)) { return }
 
         if (data.status === 'error') {
+          clearTimeout(timeout)
           this.worker?.removeEventListener('message', handler)
           reject(new Error(data.message ?? 'Unknown error'))
         }
@@ -65,6 +77,7 @@ export class BrowserAsrBackend implements AsrBackend {
 
       this.worker.addEventListener('message', handler)
       this.worker.onerror = (e: ErrorEvent) => {
+        clearTimeout(timeout)
         reject(new Error(e.message))
       }
       this.worker.postMessage({ type: 'load' })

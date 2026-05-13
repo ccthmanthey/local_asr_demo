@@ -133,6 +133,17 @@ describe('ASR-04: BrowserAsrBackend', () => {
     await expect(initPromise).rejects.toThrow('fail')
   })
 
+  it('init() rejects with timeout error after 120s if worker never becomes ready', async () => {
+    vi.useFakeTimers()
+    const initPromise = backend.init(vi.fn())
+
+    // Fast-forward 120 seconds
+    vi.advanceTimersByTime(120_000)
+
+    await expect(initPromise).rejects.toThrow('Model loading timed out after 120s')
+    vi.useRealTimers()
+  })
+
   it('transcribe(blob) resolves with the text from the worker complete event', async () => {
     // Init first
     const initPromise = backend.init(vi.fn())

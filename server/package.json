@@ -1,6 +1,7 @@
 {
   "name": "local-asr-poc-server",
   "private": true,
+  "type": "commonjs",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",

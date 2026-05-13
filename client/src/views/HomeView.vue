@@ -47,6 +47,7 @@ const analyserNode = ref<AnalyserNode | null>(null)
 let mediaRecorder: MediaRecorder | null = null
 let mediaStream: MediaStream | null = null
 let audioContext: AudioContext | null = null
+let startInProgress = false
 
 const recordIcon = computed<string>(() => {
   if (micDenied.value) return 'mdi-microphone-off'
@@ -55,11 +56,13 @@ const recordIcon = computed<string>(() => {
 })
 
 async function startRecording() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    micDenied.value = true
-    return
-  }
+  if (startInProgress || isRecording.value) return
+  startInProgress = true
   try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      micDenied.value = true
+      return
+    }
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     const audioCtx = new AudioContext()
     const source = audioCtx.createMediaStreamSource(stream)
@@ -74,15 +77,26 @@ async function startRecording() {
     recorder.start()
     mediaRecorder = recorder
     isRecording.value = true
-  } catch {
-    micDenied.value = true
+  } catch (err: unknown) {
+    if (
+      err instanceof DOMException &&
+      (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
+    ) {
+      micDenied.value = true
+    } else {
+      console.error('startRecording failed:', err)
+    }
+  } finally {
+    startInProgress = false
   }
 }
 
-function stopRecording() {
+async function stopRecording() {
   mediaRecorder?.stop()
   mediaStream?.getTracks().forEach(t => t.stop())
-  audioContext?.close()
+  if (audioContext) {
+    await audioContext.close()
+  }
   analyserNode.value = null
   mediaRecorder = null
   mediaStream = null
@@ -90,9 +104,9 @@ function stopRecording() {
   isRecording.value = false
 }
 
-function toggleRecording() {
+async function toggleRecording() {
   if (isRecording.value) {
-    stopRecording()
+    await stopRecording()
   } else {
     startRecording()
   }

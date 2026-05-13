@@ -29,21 +29,22 @@ describe('AUDIO-01: record toggle', () => {
     ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
 
     // Mock MediaRecorder globally — not in jsdom
-    window.MediaRecorder = vi.fn(() => ({
-      start: vi.fn(),
-      stop: vi.fn(),
-    })) as unknown as typeof MediaRecorder
+    window.MediaRecorder = vi.fn(function () {
+      return { start: vi.fn(), stop: vi.fn() }
+    }) as unknown as typeof MediaRecorder
 
     // Mock AudioContext globally — not in jsdom
-    window.AudioContext = vi.fn(() => ({
-      createMediaStreamSource: vi.fn(() => ({ connect: vi.fn() })),
-      createAnalyser: vi.fn(() => ({
-        fftSize: 0,
-        smoothingTimeConstant: 0,
-        frequencyBinCount: 128,
-      })),
-      close: vi.fn(),
-    })) as unknown as typeof AudioContext
+    window.AudioContext = vi.fn(function () {
+      return {
+        createMediaStreamSource: vi.fn(() => ({ connect: vi.fn() })),
+        createAnalyser: vi.fn(() => ({
+          fftSize: 0,
+          smoothingTimeConstant: 0,
+          frequencyBinCount: 128,
+        })),
+        close: vi.fn().mockResolvedValue(undefined),
+      }
+    }) as unknown as typeof AudioContext
 
     const wrapper = mount(HomeView)
     const recordBtn = wrapper.find('[aria-label="Start recording"]')
@@ -85,7 +86,7 @@ describe('AUDIO-02: mic permission denial', () => {
     ;(wrapper.vm as { micDenied: boolean }).micDenied = true
     await wrapper.vm.$nextTick()
 
-    const btn = wrapper.find('.v-btn')
-    expect(btn.attributes('disabled') !== undefined || btn.element.hasAttribute('disabled')).toBe(true)
+    const btn = wrapper.find('[aria-label="Start recording"]')
+    expect(btn.element.hasAttribute('disabled')).toBe(true)
   })
 })

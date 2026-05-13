@@ -8,6 +8,7 @@ import type { AsrBackend, BackendInfo } from './types'
 export class BrowserAsrBackend implements AsrBackend {
   private worker: Worker | null = null
   private ready = false
+  private transcribing = false
   private device: 'webgpu' | 'wasm' = 'wasm'
 
   get info(): BackendInfo {
@@ -76,24 +77,35 @@ export class BrowserAsrBackend implements AsrBackend {
     if (!this.worker) {
       throw new Error('Backend not initialized. Call init() first.')
     }
+    if (this.transcribing) {
+      throw new Error('Transcription already in progress.')
+    }
+    this.transcribing = true
+    try {
+      const float32 = await this.blobToFloat32Array(audio)
 
-    const float32 = await this.blobToFloat32Array(audio)
-
-    return new Promise<string>((resolve, reject) => {
-      const handler = (event: MessageEvent) => {
-        const data = event.data as { status: string; text?: string; message?: string }
-        if (data.status === 'complete') {
-          this.worker?.removeEventListener('message', handler)
-          resolve(data.text ?? '')
-        } else if (data.status === 'error') {
-          this.worker?.removeEventListener('message', handler)
-          reject(new Error(data.message ?? 'Transcription error'))
-        }
+      if (!this.worker) {
+        throw new Error('Backend was disposed during audio conversion.')
       }
 
-      this.worker!.addEventListener('message', handler)
-      this.worker!.postMessage({ type: 'run', audio: float32 }, [float32.buffer])
-    })
+      return await new Promise<string>((resolve, reject) => {
+        const handler = (event: MessageEvent) => {
+          const data = event.data as { status: string; text?: string; message?: string }
+          if (data.status === 'complete') {
+            this.worker?.removeEventListener('message', handler)
+            resolve(data.text ?? '')
+          } else if (data.status === 'error') {
+            this.worker?.removeEventListener('message', handler)
+            reject(new Error(data.message ?? 'Transcription error'))
+          }
+        }
+
+        this.worker!.addEventListener('message', handler)
+        this.worker!.postMessage({ type: 'run', audio: float32 }, [float32.buffer])
+      })
+    } finally {
+      this.transcribing = false
+    }
   }
 
   /** Returns true if the backend has successfully initialized. */

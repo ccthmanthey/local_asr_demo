@@ -193,4 +193,45 @@ describe('ASR-04: BrowserAsrBackend', () => {
 
     expect(backend.info).toEqual({ type: 'browser', device: 'webgpu' })
   })
+
+  it('transcribe() rejects concurrent calls with an error', async () => {
+    const initPromise = backend.init(vi.fn())
+    dispatchWorkerMessage({ status: 'ready', device: 'wasm' })
+    await initPromise
+
+    const blob = new Blob(['audio'], { type: 'audio/webm' })
+    // Start first transcription (will hang waiting for worker response)
+    const first = backend.transcribe(blob)
+
+    // Allow blobToFloat32Array to resolve
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Second call should be rejected immediately
+    await expect(backend.transcribe(blob)).rejects.toThrow('Transcription already in progress.')
+
+    // Complete the first transcription
+    dispatchWorkerMessage({ status: 'complete', text: 'hello' })
+    const result = await first
+    expect(result).toBe('hello')
+
+    // Third call should work after first completes
+    const third = backend.transcribe(blob)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    dispatchWorkerMessage({ status: 'complete', text: 'world' })
+    expect(await third).toBe('world')
+  })
+
+  it('transcribe() throws if backend is disposed during audio conversion', async () => {
+    const initPromise = backend.init(vi.fn())
+    dispatchWorkerMessage({ status: 'ready', device: 'wasm' })
+    await initPromise
+
+    const blob = new Blob(['audio'], { type: 'audio/webm' })
+    const transcribePromise = backend.transcribe(blob)
+
+    // Dispose while blobToFloat32Array is running
+    backend.dispose()
+
+    await expect(transcribePromise).rejects.toThrow('Backend was disposed during audio conversion.')
+  })
 })

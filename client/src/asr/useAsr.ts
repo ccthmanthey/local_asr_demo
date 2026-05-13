@@ -46,7 +46,7 @@ export function useAsr() {
       isReady.value = true
       backendInfo.value = backend.info
     } catch (err: unknown) {
-      error.value = String(err)
+      error.value = err instanceof Error ? err.message : String(err)
       throw err
     }
   }
@@ -66,7 +66,7 @@ export function useAsr() {
     try {
       transcript.value = await backend.transcribe(audio)
     } catch (err: unknown) {
-      error.value = String(err)
+      error.value = err instanceof Error ? err.message : String(err)
     } finally {
       isTranscribing.value = false
     }

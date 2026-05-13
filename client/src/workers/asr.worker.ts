@@ -7,7 +7,7 @@ type Transcriber = (audio: Float32Array, options?: Record<string, unknown>) => P
 // Main -> Worker message types
 export type WorkerInMessage =
   | { type: 'load' }
-  | { type: 'run'; audio: Float32Array }
+  | { type: 'run'; audio: Float32Array; language?: string }
 
 // Worker -> Main message types
 export type WorkerOutMessage =
@@ -102,13 +102,13 @@ export async function handleMessage(event: MessageEvent<WorkerInMessage>): Promi
   }
 
   if (type === 'run') {
-    const { audio } = event.data
+    const { audio, language } = event.data
     try {
       const transcriber = await PipelineSingleton.getInstance()
       // is_multilingual must be explicit: Xenova/whisper-small generation_config.json
       // omits it, causing the library to treat it as English-only and throw when
       // language or task is specified.
-      const result = await transcriber(audio, { task: 'transcribe', language: 'de', is_multilingual: true })
+      const result = await transcriber(audio, { task: 'transcribe', language: language ?? 'de', is_multilingual: true })
       self.postMessage({ status: 'complete', text: result.text } satisfies WorkerOutMessage)
     } catch (err: unknown) {
       self.postMessage({ status: 'error', message: String(err) } satisfies WorkerOutMessage)

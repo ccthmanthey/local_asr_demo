@@ -164,7 +164,7 @@ describe('ASR-04: BrowserAsrBackend', () => {
     await transcribePromise
 
     expect(fakeWorker.postMessage).toHaveBeenCalledWith(
-      { type: 'run', audio: expect.any(Float32Array) },
+      { type: 'run', audio: expect.any(Float32Array), language: 'de' },
       expect.any(Array)
     )
   })

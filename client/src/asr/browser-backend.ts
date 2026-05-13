@@ -10,6 +10,8 @@ export class BrowserAsrBackend implements AsrBackend {
   private ready = false
   private transcribing = false
   private device: 'webgpu' | 'wasm' = 'wasm'
+  /** Language code for transcription (e.g., 'de', 'en'). Defaults to 'de'. */
+  language: string = 'de'
 
   get info(): BackendInfo {
     return { type: 'browser', device: this.device }
@@ -101,7 +103,7 @@ export class BrowserAsrBackend implements AsrBackend {
         }
 
         this.worker!.addEventListener('message', handler)
-        this.worker!.postMessage({ type: 'run', audio: float32 }, [float32.buffer])
+        this.worker!.postMessage({ type: 'run', audio: float32, language: this.language }, [float32.buffer])
       })
     } finally {
       this.transcribing = false

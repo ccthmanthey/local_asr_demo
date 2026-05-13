@@ -91,6 +91,17 @@ describe('ASR-02: worker message routing', () => {
     )
   })
 
+  it('calls transcriber with a custom language when provided in the run message', async () => {
+    const audio = new Float32Array([0.1, 0.2, 0.3])
+    await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
+    await workerModule.handleMessage({ data: { type: 'run', audio, language: 'en' } } as MessageEvent)
+
+    expect(mockTranscriber).toHaveBeenCalledWith(
+      audio,
+      expect.objectContaining({ task: 'transcribe', language: 'en', is_multilingual: true })
+    )
+  })
+
   it('calls transcriber with the Float32Array audio when run message is received', async () => {
     const audio = new Float32Array([0.1, 0.2, 0.3])
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)

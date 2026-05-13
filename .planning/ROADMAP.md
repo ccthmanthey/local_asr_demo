@@ -44,9 +44,15 @@ Plans:
 **Goal:** Full end-to-end flow: user presses stop, and a real transcription (German or English) appears in the label.
 **Mode:** mvp
 **Requirements:** ASR-01, ASR-02, UI-01
+**Plans:** 3 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Install @huggingface/transformers, configure Vite optimizeDeps, create ASR worker with PipelineSingleton and tests
+- [ ] 02-02-PLAN.md — Integrate worker into HomeView: audio conversion, worker lifecycle, transcript v-textarea, all UI states and tests
+- [ ] 02-03-PLAN.md — Human verify: end-to-end German and English transcription, UI responsiveness, model caching
 
 **Success Criteria:**
-1. After recording stops, the Whisper model (running in a Web Worker via `@xenova/transformers`) processes the audio and returns a transcription
+1. After recording stops, the Whisper model (running in a Web Worker via `@huggingface/transformers`) processes the audio and returns a transcription
 2. Transcribed text appears in the label/text area — German speech produces correct German text, English speech produces correct English text
 3. The UI remains responsive during transcription (no freezing — inference runs off the main thread)
 
@@ -72,7 +78,7 @@ Plans:
 **Requirements:** ASR-04
 
 **Success Criteria:**
-1. A defined TypeScript interface (e.g., `AsrBackend`) decouples the UI from the `@xenova/transformers` implementation — a different backend can be plugged in by implementing the interface
+1. A defined TypeScript interface (e.g., `AsrBackend`) decouples the UI from the `@huggingface/transformers` implementation — a different backend can be plugged in by implementing the interface
 2. A short README section documents the swap procedure (what interface to implement, how to configure the endpoint)
 
 ---
@@ -100,3 +106,4 @@ Plans:
 ---
 *Roadmap created: 2026-05-13*
 *Updated: 2026-05-13 — Phase 1 plans added*
+*Updated: 2026-05-13 — Phase 2 plans added*

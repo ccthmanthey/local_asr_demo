@@ -56,7 +56,10 @@ export async function handleMessage(event: MessageEvent<WorkerInMessage>): Promi
     const { audio } = event.data
     try {
       const transcriber = await PipelineSingleton.getInstance()
-      const result = await transcriber(audio, { sampling_rate: 16000, task: 'transcribe', language: 'de' }) as { text: string }
+      // is_multilingual must be explicit: Xenova/whisper-small generation_config.json
+      // omits it, causing the library to treat it as English-only and throw when
+      // language or task is specified.
+      const result = await transcriber(audio, { task: 'transcribe', language: 'de', is_multilingual: true }) as { text: string }
       self.postMessage({ status: 'complete', text: result.text } satisfies WorkerOutMessage)
     } catch (err: unknown) {
       self.postMessage({ status: 'error', message: String(err) } satisfies WorkerOutMessage)

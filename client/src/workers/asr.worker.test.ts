@@ -54,17 +54,17 @@ describe('ASR-02: worker message routing', () => {
     )
   })
 
-  it('calls transcriber with task: transcribe and language: de (ASR-02: German forced, not auto-detect)', async () => {
+  it('calls transcriber with task, language: de, and is_multilingual: true', async () => {
     const audio = new Float32Array([0.1, 0.2, 0.3])
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
     await workerModule.handleMessage({ data: { type: 'run', audio } } as MessageEvent)
 
-    // task: 'transcribe' prevents Whisper from translating to English
-    // language: 'de' forces German output; chosen over auto-detect after verifying base/small
-    // auto-detection was unreliable for German in real-world testing
+    // is_multilingual must be explicit: Xenova/whisper-small generation_config.json omits
+    // it, so the library falls to the English-only branch and throws when language/task
+    // are specified without it.
     expect(mockTranscriber).toHaveBeenCalledWith(
       audio,
-      expect.objectContaining({ task: 'transcribe', language: 'de' })
+      expect.objectContaining({ task: 'transcribe', language: 'de', is_multilingual: true })
     )
   })
 

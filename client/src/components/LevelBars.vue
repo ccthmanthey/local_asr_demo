@@ -58,12 +58,13 @@ onUnmounted(() => {
 }
 .level-bar {
   width: 12px;
+  height: 100%;
   min-height: 4px;
-  background-color: var(--v-theme-primary);
+  background-color: rgb(var(--v-theme-primary));
   transform-origin: bottom;
   transition: transform 100ms ease-out;
 }
 .level-bar--idle {
-  background-color: var(--v-theme-surface-variant);
+  background-color: rgb(var(--v-theme-surface-variant));
 }
 </style>

@@ -39,7 +39,7 @@ describe('ASR-02: worker message routing', () => {
     )
   })
 
-  it('calls pipeline with per-module dtype { encoder_model: fp32, decoder_model_merged: q4 }', async () => {
+  it('calls pipeline with per-module dtype { encoder_model: q8, decoder_model_merged: q8 }', async () => {
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
 
     expect(mockPipeline).toHaveBeenCalledWith(
@@ -47,8 +47,8 @@ describe('ASR-02: worker message routing', () => {
       expect.anything(),
       expect.objectContaining({
         dtype: {
-          encoder_model: 'fp32',
-          decoder_model_merged: 'q4',
+          encoder_model: 'q8',
+          decoder_model_merged: 'q8',
         },
       })
     )

@@ -23,9 +23,16 @@
 
 ## Phase 5: Docker Deployment
 
-**Goal:** Die Vue-App in einem Docker-Container mit Nginx für Produktion bereitstellen, sodass der Stack mit einem Befehl auf einem Linux-Server gestartet werden kann.
+**Goal:** Die Vue-App in einem Docker-Container mit Nginx fur Produktion bereitstellen, sodass der Stack mit einem Befehl auf einem Linux-Server gestartet werden kann.
 
 **Requirements:** DOCK-01, DOCK-02, DOCK-03, ORCH-01, ORCH-02, NGINX-01, NGINX-02, NGINX-03, NGINX-04, NGINX-05, DOCS-01
+
+**Plans:** 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Source code changes: router history mode + VITE_LOCAL_MODELS toggle + tests
+- [ ] 05-02-PLAN.md — Docker infrastructure: Dockerfile, .dockerignore, nginx.conf, docker-compose.yml
+- [ ] 05-03-PLAN.md — Deployment documentation + end-to-end verification checkpoint
 
 **Success Criteria:**
 1. `docker compose up -d` startet den Stack und die App ist im Browser erreichbar
@@ -42,7 +49,7 @@
 | 2. Whisper Integration | v1.0 | 3/3 | Complete | 2026-05-13 |
 | 3. UX Polish | v1.0 | 2/2 | Complete | 2026-05-13 |
 | 4. Architecture Cleanup | v1.0 | 2/2 | Complete | 2026-05-13 |
-| 5. Docker Deployment | v1.1 | 0/— | Pending | — |
+| 5. Docker Deployment | v1.1 | 0/3 | Planned | — |
 
 ## Requirement Traceability
 
@@ -64,9 +71,9 @@
 | ORCH-01 | Phase 5 | docker-compose.yml | Pending |
 | ORCH-02 | Phase 5 | Health-Check | Pending |
 | NGINX-01 | Phase 5 | SPA History-Mode-Fallback | Pending |
-| NGINX-02 | Phase 5 | MIME-Types für WASM/ONNX | Pending |
+| NGINX-02 | Phase 5 | MIME-Types fur WASM/ONNX | Pending |
 | NGINX-03 | Phase 5 | Security Headers | Pending |
-| NGINX-04 | Phase 5 | Cache-Control für gehashte Assets | Pending |
+| NGINX-04 | Phase 5 | Cache-Control fur gehashte Assets | Pending |
 | NGINX-05 | Phase 5 | Gzip-Kompression | Pending |
 | DOCS-01 | Phase 5 | Deployment-Dokumentation | Pending |
 

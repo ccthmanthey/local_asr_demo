@@ -20,26 +20,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-13)
 
 **Core value:** Prove that production-quality voice dictation (German + English) can run privately, entirely in the browser, with no external dependencies.
-**Current focus:** Phase 04 — architecture-cleanup
+**Current focus:** Phase 05 — Docker Deployment
 
 ## Phase Progress
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 1 | Scaffold & Recording | ◆ In Progress (3/4 plans) | 4 |
-| 2 | Whisper Integration | ○ Pending | — |
-| 3 | UX Polish | ○ Pending | — |
-| 4 | Architecture Cleanup | ◆ Ready to execute | 2 |
-
-## Active Phase
-
-**Phase 1: Scaffold & Recording** — 4 plans in 3 waves
-
-| Wave | Plans | What it builds | Status |
-|------|-------|----------------|--------|
-| 1 | 01-01, 01-02 | Wave 0 test stubs (parallel) + Monorepo scaffold | complete |
-| 2 | 01-03 | Full implementation: Vuetify plugin, LevelBars, HomeView | complete |
-| 3 | 01-04 | Human verification checkpoint | pending |
+| 5 | Docker Deployment | ○ Pending | — |
 
 ## Decisions
 
@@ -111,4 +98,4 @@ Last activity: 2026-05-13 — Milestone v1.1 started
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Plan Phase 5 with /gsd-plan-phase 5

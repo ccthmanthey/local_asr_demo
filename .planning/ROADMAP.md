@@ -3,6 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1-4 (shipped 2026-05-13)
+- ◆ **v1.1 Docker Deployment** — Phase 5
 
 ## Phases
 
@@ -16,6 +17,23 @@
 
 </details>
 
+### v1.1 Docker Deployment
+
+- [ ] Phase 5: Docker Deployment — Containerize Vue app with Nginx for production deployment
+
+## Phase 5: Docker Deployment
+
+**Goal:** Die Vue-App in einem Docker-Container mit Nginx für Produktion bereitstellen, sodass der Stack mit einem Befehl auf einem Linux-Server gestartet werden kann.
+
+**Requirements:** DOCK-01, DOCK-02, DOCK-03, ORCH-01, ORCH-02, NGINX-01, NGINX-02, NGINX-03, NGINX-04, NGINX-05, DOCS-01
+
+**Success Criteria:**
+1. `docker compose up -d` startet den Stack und die App ist im Browser erreichbar
+2. Nginx leitet alle SPA-Routen korrekt auf index.html um (kein 404 bei Reload)
+3. WASM- und ONNX-Dateien werden mit korrekten MIME-Types ausgeliefert
+4. Security Headers (CSP, X-Frame-Options, X-Content-Type-Options) sind in der Response sichtbar
+5. Gehashte statische Assets werden mit langem Cache-Control-Header ausgeliefert
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -24,6 +42,7 @@
 | 2. Whisper Integration | v1.0 | 3/3 | Complete | 2026-05-13 |
 | 3. UX Polish | v1.0 | 2/2 | Complete | 2026-05-13 |
 | 4. Architecture Cleanup | v1.0 | 2/2 | Complete | 2026-05-13 |
+| 5. Docker Deployment | v1.1 | 0/— | Pending | — |
 
 ## Requirement Traceability
 
@@ -39,9 +58,21 @@
 | UI-02 | Phase 3 | Status toasts | Complete |
 | UI-03 | Phase 3 | Privacy indicator | Complete |
 | ASR-04 | Phase 4 | Abstraction layer for backend swap | Complete |
+| DOCK-01 | Phase 5 | Multi-stage Dockerfile (Node Build + Nginx Serve) | Pending |
+| DOCK-02 | Phase 5 | .dockerignore | Pending |
+| DOCK-03 | Phase 5 | Build-Arg Konfiguration | Pending |
+| ORCH-01 | Phase 5 | docker-compose.yml | Pending |
+| ORCH-02 | Phase 5 | Health-Check | Pending |
+| NGINX-01 | Phase 5 | SPA History-Mode-Fallback | Pending |
+| NGINX-02 | Phase 5 | MIME-Types für WASM/ONNX | Pending |
+| NGINX-03 | Phase 5 | Security Headers | Pending |
+| NGINX-04 | Phase 5 | Cache-Control für gehashte Assets | Pending |
+| NGINX-05 | Phase 5 | Gzip-Kompression | Pending |
+| DOCS-01 | Phase 5 | Deployment-Dokumentation | Pending |
 
-**Coverage:** 10/10 v1 requirements complete
+**Coverage:** 10/10 v1.0 requirements complete | 11/11 v1.1 requirements mapped
 
 ---
 *Roadmap created: 2026-05-13*
 *v1.0 MVP shipped: 2026-05-13*
+*v1.1 phases added: 2026-05-13*

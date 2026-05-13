@@ -29,12 +29,12 @@ describe('ASR-02: worker message routing', () => {
     })
   })
 
-  it('calls pipeline with task automatic-speech-recognition and model Xenova/whisper-base on load', async () => {
+  it('calls pipeline with task automatic-speech-recognition and model Xenova/whisper-small on load', async () => {
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
 
     expect(mockPipeline).toHaveBeenCalledWith(
       'automatic-speech-recognition',
-      'Xenova/whisper-base',
+      'Xenova/whisper-small',
       expect.anything()
     )
   })
@@ -54,20 +54,17 @@ describe('ASR-02: worker message routing', () => {
     )
   })
 
-  it('calls transcriber with task: transcribe and no language parameter (ASR-02: auto language detection)', async () => {
+  it('calls transcriber with task: transcribe and language: de (ASR-02: German forced, not auto-detect)', async () => {
     const audio = new Float32Array([0.1, 0.2, 0.3])
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
     await workerModule.handleMessage({ data: { type: 'run', audio } } as MessageEvent)
 
-    // task: 'transcribe' is required — without it Whisper defaults to translation (outputs English)
+    // task: 'transcribe' prevents Whisper from translating to English
+    // language: 'de' forces German output; chosen over auto-detect after verifying base/small
+    // auto-detection was unreliable for German in real-world testing
     expect(mockTranscriber).toHaveBeenCalledWith(
       audio,
-      expect.objectContaining({ task: 'transcribe' })
-    )
-    // no language pin — auto-detect handles German and English
-    expect(mockTranscriber).toHaveBeenCalledWith(
-      audio,
-      expect.not.objectContaining({ language: expect.anything() })
+      expect.objectContaining({ task: 'transcribe', language: 'de' })
     )
   })
 

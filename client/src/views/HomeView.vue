@@ -184,14 +184,22 @@ function handleWorkerMessage(event: MessageEvent): void {
     isTranscribing.value = false
     isTranscriptVisible.value = true
     asrError.value = ''
+    pushToast('Transcription complete', 'success', 3000)
     return
   }
 
   if (data.status === 'error') {
     asrError.value = data.message ?? 'Unknown error'
     isTranscribing.value = false
+    pushToast(data.message ?? 'An error occurred', 'error', -1)
     return
   }
+}
+
+// ── Toast helper ────────────────────────────────────────────────────────────
+
+function pushToast(text: string, color: string = 'info', timeout: number = 3000): void {
+  toastQueue.value = [...toastQueue.value, { text, color, timeout }]
 }
 
 // ── Recording functions ─────────────────────────────────────────────────────
@@ -223,6 +231,7 @@ async function startRecording() {
     recorder.start()
     mediaRecorder = recorder
     isRecording.value = true
+    pushToast('Recording started', 'info', 3000)
   } catch (err: unknown) {
     if (
       err instanceof DOMException &&
@@ -251,6 +260,7 @@ async function stopRecording() {
       if (asrWorker) {
         asrWorker.postMessage({ type: 'run', audio: float32Array }, [float32Array.buffer])
         isTranscribing.value = true
+        pushToast('Transcribing...', 'info', 3000)
       }
     } catch (err: unknown) {
       console.error('blobToFloat32Array failed:', err)
@@ -268,6 +278,7 @@ async function stopRecording() {
   mediaStream = null
   audioContext = null
   isRecording.value = false
+  pushToast('Recording stopped', 'info', 3000)
 }
 
 async function toggleRecording() {

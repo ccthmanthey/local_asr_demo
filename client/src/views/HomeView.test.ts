@@ -492,3 +492,122 @@ describe('D-08/D-09: transcribing and loading state', () => {
     expect(btn.element.hasAttribute('disabled')).toBe(true)
   })
 })
+
+// ─── UI-02: Status toast tests ──────────────────────────────────────────────
+
+describe('UI-02: status toasts', () => {
+  type FakeWorker = {
+    postMessage: ReturnType<typeof vi.fn>
+    onmessage: ((e: MessageEvent) => void) | null
+    terminate: ReturnType<typeof vi.fn>
+  }
+  type ToastItem = { text: string; color?: string; timeout?: number }
+
+  let fakeWorker: FakeWorker
+
+  beforeEach(() => {
+    fakeWorker = { postMessage: vi.fn(), onmessage: null, terminate: vi.fn() }
+    window.Worker = vi.fn(function () { return fakeWorker }) as unknown as typeof Worker
+    window.AudioContext = vi.fn(function () {
+      return {
+        createMediaStreamSource: vi.fn(() => ({ connect: vi.fn() })),
+        createAnalyser: vi.fn(() => ({ fftSize: 0, smoothingTimeConstant: 0, frequencyBinCount: 128 })),
+        close: vi.fn().mockResolvedValue(undefined),
+      }
+    }) as unknown as typeof AudioContext
+    window.MediaRecorder = vi.fn(function () {
+      return { start: vi.fn(), stop: vi.fn(), ondataavailable: null, onstop: null, mimeType: 'audio/webm' }
+    }) as unknown as typeof MediaRecorder
+  })
+
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('Test UI-02-1: toastQueue has "Recording started" item after recording begins', async () => {
+    const mockStream = { getTracks: () => [] }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
+
+    const wrapper = mount(HomeView)
+    await wrapper.find('[aria-label="Start recording"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    const queue = (wrapper.vm as { toastQueue: ToastItem[] }).toastQueue
+    expect(queue.some((t) => t.text === 'Recording started')).toBe(true)
+  })
+
+  it('Test UI-02-2: toastQueue has "Recording stopped" item after stop', async () => {
+    const mockStream = { getTracks: vi.fn(() => [{ stop: vi.fn() }]) }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
+
+    const wrapper = mount(HomeView)
+    await wrapper.find('[aria-label="Start recording"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'ready', device: 'wasm' } }))
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    await wrapper.find('[aria-label="Stop recording"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    const queue = (wrapper.vm as { toastQueue: ToastItem[] }).toastQueue
+    expect(queue.some((t) => t.text === 'Recording stopped')).toBe(true)
+  })
+
+  it('Test UI-02-3: toastQueue has "Transcription complete" with success color after worker complete', async () => {
+    const wrapper = mount(HomeView)
+    await wrapper.find('[aria-label="Start recording"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'complete', text: 'hello' } }))
+    }
+    await wrapper.vm.$nextTick()
+
+    const queue = (wrapper.vm as { toastQueue: ToastItem[] }).toastQueue
+    const item = queue.find((t) => t.text === 'Transcription complete')
+    expect(item).toBeDefined()
+    expect(item?.color).toBe('success')
+  })
+
+  it('Test UI-02-4: toastQueue has error message with timeout -1 after worker error', async () => {
+    const wrapper = mount(HomeView)
+    await wrapper.find('[aria-label="Start recording"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'error', message: 'Model failed' } }))
+    }
+    await wrapper.vm.$nextTick()
+
+    const queue = (wrapper.vm as { toastQueue: ToastItem[] }).toastQueue
+    const item = queue.find((t) => t.text === 'Model failed')
+    expect(item).toBeDefined()
+    expect(item?.color).toBe('error')
+    expect(item?.timeout).toBe(-1)
+  })
+
+  it('Test UI-02-5: inline status texts remain alongside toasts (D-04)', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isRecording: boolean }).isRecording = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.html()).toContain('Listening...')
+  })
+
+  it('Test UI-02-6: inline "Transcribing..." text remains when isTranscribing is true (D-04)', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isTranscribing: boolean }).isTranscribing = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.html()).toContain('Transcribing...')
+  })
+})

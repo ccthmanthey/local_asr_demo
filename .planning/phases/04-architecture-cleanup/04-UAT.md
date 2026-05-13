@@ -3,7 +3,7 @@ status: complete
 phase: 04-architecture-cleanup
 source: [04-01-SUMMARY.md, 04-02-SUMMARY.md]
 started: 2026-05-13T19:00:00Z
-updated: 2026-05-13T19:10:00Z
+updated: 2026-05-13T19:15:00Z
 ---
 
 ## Current Test
@@ -52,13 +52,29 @@ blocked: 0
   reason: "User reported: I do not see a model status after the download. Once the download completes, the recording starts immediately."
   severity: minor
   test: 2
-  artifacts: []
-  missing: []
+  root_cause: "Intentional design — Phase 03 UI Spec (03-UI-SPEC.md line 263) explicitly defines auto-start recording after init. HomeView.vue toggleRecording() (lines 224-237) transitions directly from init to startRecording() with no intermediate 'ready' state. The composable exposes isReady but HomeView uses it only as a control-flow guard, not a UI indicator."
+  artifacts:
+    - path: "client/src/views/HomeView.vue"
+      issue: "toggleRecording() has no intermediate ready state between init and recording"
+  missing:
+    - "Add brief intermediate UI state showing model ready before auto-starting recording (design change, not bug fix)"
+  debug_session: ".planning/debug/no-model-ready-indicator.md"
 
 - truth: "Transcription works for both German and English"
   status: failed
   reason: "User reported: yes for german. english seems not to be recognized."
   severity: minor
   test: 3
-  artifacts: []
-  missing: []
+  root_cause: "Language hardcoded to 'de' at two levels: BrowserAsrBackend.language property defaults to 'de' (browser-backend.ts:14), and worker fallback language ?? 'de' (asr.worker.ts:111). The model (onnx-community/whisper-small) is multilingual and supports English, but config forces German-only. No language parameter is exposed through useAsr() or the UI."
+  artifacts:
+    - path: "client/src/asr/browser-backend.ts"
+      issue: "language: string = 'de' hardcoded on line 14"
+    - path: "client/src/workers/asr.worker.ts"
+      issue: "language ?? 'de' fallback on line 111"
+    - path: "client/src/asr/useAsr.ts"
+      issue: "No language parameter pass-through"
+  missing:
+    - "Thread language parameter through BrowserAsrBackend → worker"
+    - "Expose language option in useAsr() composable"
+    - "Add language selector UI or change default to auto-detect"
+  debug_session: ".planning/debug/english-asr-not-recognized.md"

@@ -27,8 +27,8 @@ export class PipelineSingleton {
     if (this.instance === null) {
       this.instance = pipeline(this.task, this.model, {
         dtype: {
-          encoder_model: 'q8',  // Xenova/whisper-small ships encoder_model_quantized.onnx (q8, ~24 MB)
-          decoder_model_merged: 'q8',  // decoder_model_merged_quantized.onnx (q8, ~82 MB)
+          encoder_model: 'fp32',  // encoder_model.onnx — q8/int8 QDQ format incompatible with this ONNX Runtime
+          decoder_model_merged: 'q4',  // decoder_model_merged_q4.onnx — MatMulNBits, avoids QDQ issue
         },
         progress_callback,
       }) as Promise<Transcriber>

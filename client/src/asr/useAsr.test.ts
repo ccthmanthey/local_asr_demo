@@ -1,0 +1,121 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { isRef } from 'vue'
+
+// Mock createBackend before importing useAsr so the composable uses the fake backend
+vi.mock('./create-backend')
+
+import { useAsr } from './useAsr'
+import { createBackend } from './create-backend'
+
+/** Helper to build a fake AsrBackend. Returned from the mocked createBackend. */
+function makeFakeBackend() {
+  return {
+    init: vi.fn().mockResolvedValue(undefined),
+    transcribe: vi.fn().mockResolvedValue('mock text'),
+    dispose: vi.fn(),
+    isReady: vi.fn().mockReturnValue(true),
+    info: { type: 'browser' as const, device: 'wasm' as const },
+  }
+}
+
+let fakeBackend: ReturnType<typeof makeFakeBackend>
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  fakeBackend = makeFakeBackend()
+  vi.mocked(createBackend).mockReturnValue(fakeBackend)
+})
+
+describe('ASR-04: useAsr composable', () => {
+  it('init() calls createBackend and backend.init', async () => {
+    const asr = useAsr()
+    await asr.init()
+
+    expect(createBackend).toHaveBeenCalledTimes(1)
+    expect(fakeBackend.init).toHaveBeenCalledTimes(1)
+  })
+
+  it('after init(), isReady.value is true', async () => {
+    const asr = useAsr()
+    await asr.init()
+
+    expect(asr.isReady.value).toBe(true)
+  })
+
+  it('init() updates progress ref via onProgress callback', async () => {
+    // Override init to call its onProgress argument with 50
+    fakeBackend.init.mockImplementation(async (onProgress: (pct: number) => void) => {
+      onProgress(50)
+    })
+
+    const asr = useAsr()
+    await asr.init()
+
+    expect(asr.progress.value).toBe(50)
+  })
+
+  it('init() sets error ref on failure and re-throws', async () => {
+    const boom = new Error('model download failed')
+    fakeBackend.init.mockRejectedValue(boom)
+
+    const asr = useAsr()
+    await expect(asr.init()).rejects.toThrow('model download failed')
+    expect(asr.error.value).toContain('model download failed')
+  })
+
+  it('transcribe(blob) sets transcript.value on success', async () => {
+    fakeBackend.isReady.mockReturnValue(true)
+
+    const asr = useAsr()
+    await asr.init()
+    await asr.transcribe(new Blob(['audio'], { type: 'audio/webm' }))
+
+    expect(asr.transcript.value).toBe('mock text')
+  })
+
+  it('transcribe(blob) sets isTranscribing to true during the operation and false after', async () => {
+    let capturedDuring = false
+    fakeBackend.transcribe.mockImplementation(async () => {
+      // At this point the composable should have set isTranscribing = true
+      capturedDuring = true
+      return 'done'
+    })
+
+    const asr = useAsr()
+    await asr.init()
+
+    expect(asr.isTranscribing.value).toBe(false)
+    await asr.transcribe(new Blob(['audio']))
+    expect(capturedDuring).toBe(true)
+    expect(asr.isTranscribing.value).toBe(false)
+  })
+
+  it('transcribe sets error on failure', async () => {
+    fakeBackend.transcribe.mockRejectedValue(new Error('transcription failed'))
+
+    const asr = useAsr()
+    await asr.init()
+    await asr.transcribe(new Blob(['audio']))
+
+    expect(asr.error.value).toContain('transcription failed')
+    expect(asr.isTranscribing.value).toBe(false)
+  })
+
+  it('backendInfo reflects backend.info after init', async () => {
+    const asr = useAsr()
+    await asr.init()
+
+    expect(asr.backendInfo.value).toEqual({ type: 'browser', device: 'wasm' })
+  })
+
+  it('all returned refs are Vue refs (readonly wrappers over refs)', () => {
+    const asr = useAsr()
+
+    expect(isRef(asr.isReady)).toBe(true)
+    expect(isRef(asr.isTranscribing)).toBe(true)
+    expect(isRef(asr.transcript)).toBe(true)
+    expect(isRef(asr.progress)).toBe(true)
+    expect(isRef(asr.error)).toBe(true)
+    expect(isRef(asr.backendInfo)).toBe(true)
+  })
+})

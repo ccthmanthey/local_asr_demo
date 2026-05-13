@@ -7,4 +7,7 @@ export default defineConfig({
     vue(),
     vuetify(),
   ],
+  optimizeDeps: {
+    exclude: ['@huggingface/transformers'],
+  },
 })

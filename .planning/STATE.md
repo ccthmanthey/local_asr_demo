@@ -2,9 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Complete
+status: Awaiting next milestone
 stopped_at: Completed 04-02-PLAN.md — useAsr composable, HomeView refactor, BACKENDS.md, human verification approved
-last_updated: "2026-05-13T19:05:00Z"
+last_updated: "2026-05-13T19:29:11.042Z"
+last_activity: 2026-05-13 — Milestone v1.0 completed and archived
 progress:
   total_phases: 4
   completed_phases: 4
@@ -82,6 +83,15 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - **Stopped at:** Completed 04-02-PLAN.md — useAsr composable, HomeView refactor, BACKENDS.md, human verification approved
 - **Resume:** None — all phases and plans complete
 
+## Deferred Items
+
+Items acknowledged and deferred at milestone close on 2026-05-13:
+
+| Category | Item | Status |
+|----------|------|--------|
+| debug | english-asr-not-recognized | diagnosed |
+| debug | no-model-ready-indicator | diagnosed |
+
 ---
 *Initialized: 2026-05-13*
 *Phase 1 planned: 2026-05-13*
@@ -92,3 +102,14 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 *02-02 executed: 2026-05-13*
 *04-01 executed: 2026-05-13*
 *04-02 executed: 2026-05-13*
+
+## Current Position
+
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-05-13 — Milestone v1.0 completed and archived
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

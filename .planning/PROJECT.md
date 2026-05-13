@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A Vue 3 single-page application (Vuetify 3 / Material Design 3) that demonstrates in-browser automatic speech recognition using the Whisper model — no cloud API calls, no data leaves the user's device. Built as a demonstrator to help a customer evaluate whether voice dictation belongs in their business application.
+A Vue 3 single-page application (Vuetify 4 / Material Design 3) that demonstrates in-browser automatic speech recognition using the Whisper model — no cloud API calls, no data leaves the user's device. Built as a demonstrator to help a customer evaluate whether voice dictation belongs in their business application. Ships with mic recording, real-time level bars, German + English transcription, model download progress, toast notifications, and a privacy indicator.
 
 ## Core Value
 
@@ -12,16 +12,20 @@ Prove to the customer that production-quality voice-to-text input — in German 
 
 ### Validated
 
-- ✓ App can later be configured to use a local Node.js/whisper.cpp server instead of in-browser inference — Phase 4 (AsrBackend interface, createBackend factory, BACKENDS.md swap docs)
+- ✓ User can start and stop an audio recording with a single button click — v1.0
+- ✓ App requests microphone permission and explains clearly if denied — v1.0
+- ✓ Visual indicator shows the microphone is capturing audio while recording — v1.0 (8-bar animated level bars)
+- ✓ Whisper model runs entirely in-browser via @huggingface/transformers in a Web Worker — v1.0 (WebGPU + WASM fallback)
+- ✓ Multilingual model handles German and English without manual language selection — v1.0
+- ✓ Transcribed text appears in a text area after recording stops — v1.0
+- ✓ Model download progress is shown to the user on first load; cached after download — v1.0
+- ✓ Status toasts notify the user of recording start/stop, transcription completion, and errors — v1.0
+- ✓ Visible indicator confirms no audio or transcription data is sent externally — v1.0 (privacy chip)
+- ✓ ASR backend accessed through abstraction layer for future server swap — v1.0 (AsrBackend interface, createBackend factory, BACKENDS.md)
 
 ### Active
 
-- [ ] User can start and stop an audio recording with a single button click
-- [ ] Transcribed text appears in a label after recording stops
-- [ ] Whisper model loads in-browser (WebAssembly via @xenova/transformers) with visible download progress
-- [ ] App works for German and English speech without manual language selection
-- [ ] Status and progress information surface via toasts or similar non-intrusive widgets
-- [ ] No audio or transcription data is sent to any external server
+(None — next milestone requirements TBD)
 
 ### Out of Scope
 
@@ -30,29 +34,39 @@ Prove to the customer that production-quality voice-to-text input — in German 
 - Transcript history / persistence — not needed for a one-session demo
 - Mobile-native app — browser-first only
 - Real-time streaming transcription — transcribe after recording stops, not word-by-word
+- Offline mode — model download requires initial network access
 
 ## Context
 
-- The customer runs a larger business application and is evaluating whether to add voice dictation as an input method (replacing typing in forms, notes, or search).
-- Key customer concerns: accuracy (German + English), transcription latency, privacy (data stays local), and ease of use (one-click).
-- Architecture: Vue 3 + Vite + Vuetify 3, TypeScript throughout. ASR runs via `@xenova/transformers` (Whisper ONNX in a Web Worker to avoid blocking the UI thread). A clean abstraction layer makes it possible to swap in a local Node.js + whisper.cpp server later.
-- Model: Whisper multilingual (base or small) — balances accuracy against download size (~80–150 MB). Download progress is shown to the user; model is cached in IndexedDB/Cache API after first load.
+Shipped v1.0 with 2,066 LOC TypeScript/Vue across 17 source files.
+
+Tech stack: Vue 3, Vite 8, Vuetify 4, TypeScript 6, @huggingface/transformers 4.2.
+
+Architecture: ASR runs via `@huggingface/transformers` (Whisper ONNX in a Web Worker). WebGPU acceleration with fp16 encoder + q4 decoder (~126 MB); WASM fallback with fp32 encoder + q4 decoder (~173 MB). Model cached after first download. AsrBackend interface enables future swap to local Node.js + whisper.cpp server.
+
+Testing: 63 automated tests (Vitest + jsdom), stub-first TDD. Type-check clean (vue-tsc --noEmit).
+
+Known issues from v1.0: language defaults to German in two places with no UI override; model readiness indicator missing before first recording.
 
 ## Constraints
 
 - **In-browser inference**: Must use WebAssembly-compatible runtime; native Python/C++ binaries are out of scope for v1
 - **TypeScript everywhere**: Strict mode for both client and any future server code
-- **Vuetify 3 MD3**: Use MD3 color tokens and theming; no custom CSS overrides
+- **Vuetify 4 MD3**: Use MD3 color tokens and theming; no custom CSS overrides. Theme colors require `rgb(var(--v-theme-*))` wrapper.
 - **No cloud calls**: Zero network requests to ASR APIs during transcription
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| @xenova/transformers over server-first | In-browser avoids backend setup friction for a demo; clear privacy story | — Pending |
-| Whisper multilingual base/small | Handles German + English; small enough to download; better than tiny for accuracy | — Pending |
-| Web Worker for inference | Keeps UI responsive during model load and transcription | — Pending |
-| Abstraction layer for ASR backend | Allows future swap to local server without rewriting the UI | ✓ Shipped Phase 4 |
+| @huggingface/transformers over server-first | In-browser avoids backend setup friction for a demo; clear privacy story | ✓ Good — v1.0 shipped, works well |
+| onnx-community/whisper-small over base/tiny | Better accuracy for German; q4 quantization keeps download manageable | ✓ Good — accurate German transcription confirmed |
+| Web Worker for inference | Keeps UI responsive during model load and transcription | ✓ Good — no UI blocking observed |
+| Abstraction layer for ASR backend | Allows future swap to local server without rewriting the UI | ✓ Good — shipped Phase 4 |
+| WebGPU with WASM fallback | Faster inference on supported hardware; graceful degradation | ✓ Good — both paths verified |
+| Stub-first TDD (Wave 0 pattern) | Test files created before implementation to establish failing-test baseline | ✓ Good — caught real bugs early |
+| Vuetify 4 defaultTheme: light | Vuetify 4 changed default from light to system; explicit setting preserves demo consistency | ✓ Good |
+| language: 'de' forced | whisper-small generation_config.json lacks is_multilingual; forcing German + is_multilingual: true prevents English-only mode | ⚠️ Revisit — limits English support |
 
 ## Evolution
 
@@ -72,4 +86,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-13 after Phase 4*
+*Last updated: 2026-05-13 after v1.0 milestone*

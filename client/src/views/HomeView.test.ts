@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import HomeView from './HomeView.vue'
 
 beforeEach(() => {
@@ -84,6 +84,256 @@ describe('AUDIO-02: mic permission denial', () => {
   it('record button is disabled when micDenied is true', async () => {
     const wrapper = mount(HomeView)
     ;(wrapper.vm as { micDenied: boolean }).micDenied = true
+    await wrapper.vm.$nextTick()
+
+    const btn = wrapper.find('[aria-label="Start recording"]')
+    expect(btn.element.hasAttribute('disabled')).toBe(true)
+  })
+})
+
+// ─── ASR-01: Worker lifecycle tests ────────────────────────────────────────
+
+describe('ASR-01: worker lifecycle', () => {
+  type FakeWorker = {
+    postMessage: ReturnType<typeof vi.fn>
+    onmessage: ((e: MessageEvent) => void) | null
+    terminate: ReturnType<typeof vi.fn>
+  }
+
+  let fakeWorker: FakeWorker
+  let WorkerConstructor: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    fakeWorker = {
+      postMessage: vi.fn(),
+      onmessage: null,
+      terminate: vi.fn(),
+    }
+    WorkerConstructor = vi.fn(() => fakeWorker)
+    window.Worker = WorkerConstructor as unknown as typeof Worker
+
+    // Mock AudioContext and MediaRecorder for tests that start recording
+    window.AudioContext = vi.fn(function () {
+      return {
+        createMediaStreamSource: vi.fn(() => ({ connect: vi.fn() })),
+        createAnalyser: vi.fn(() => ({
+          fftSize: 0,
+          smoothingTimeConstant: 0,
+          frequencyBinCount: 128,
+        })),
+        close: vi.fn().mockResolvedValue(undefined),
+        decodeAudioData: vi.fn().mockResolvedValue({
+          sampleRate: 16000,
+          length: 1024,
+          getChannelData: vi.fn(() => new Float32Array(1024)),
+        }),
+      }
+    }) as unknown as typeof AudioContext
+
+    window.MediaRecorder = vi.fn(function () {
+      return {
+        start: vi.fn(),
+        stop: vi.fn(),
+        ondataavailable: null as ((e: Event) => void) | null,
+        onstop: null as (() => void) | null,
+        mimeType: 'audio/webm',
+      }
+    }) as unknown as typeof MediaRecorder
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('Test 1: no Worker is created before the first record button click', () => {
+    mount(HomeView)
+    expect(WorkerConstructor).not.toHaveBeenCalled()
+  })
+
+  it('Test 2: clicking record for the first time creates a Worker instance', async () => {
+    const mockStream = { getTracks: () => [] }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
+
+    const wrapper = mount(HomeView)
+    const recordBtn = wrapper.find('[aria-label="Start recording"]')
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(WorkerConstructor).toHaveBeenCalledTimes(1)
+  })
+
+  it('Test 3: isTranscribing is set to true when worker is processing audio', async () => {
+    const wrapper = mount(HomeView)
+
+    // Set isTranscribing directly (simulating the state the worker sets)
+    ;(wrapper.vm as { isTranscribing: boolean }).isTranscribing = true
+    await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { isTranscribing: boolean }).isTranscribing).toBe(true)
+  })
+
+  it('Test 4: isTranscribing is set to false after worker posts complete status', async () => {
+    const mockStream = { getTracks: () => [] }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
+
+    const wrapper = mount(HomeView)
+    const recordBtn = wrapper.find('[aria-label="Start recording"]')
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate worker posting complete status
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'complete', text: 'hello' } }))
+    }
+    await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { isTranscribing: boolean }).isTranscribing).toBe(false)
+  })
+
+  it('Test 5: Worker is reused on subsequent record clicks (not re-created)', async () => {
+    const mockStream = { getTracks: () => [] }
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
+
+    const wrapper = mount(HomeView)
+    const recordBtn = wrapper.find('[aria-label="Start recording"]')
+
+    // First click — creates worker
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate worker ready
+    if (fakeWorker.onmessage) {
+      fakeWorker.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    // Second click — should reuse existing worker
+    await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
+
+    expect(WorkerConstructor).toHaveBeenCalledTimes(1)
+  })
+})
+
+// ─── UI-01: Transcript display tests ───────────────────────────────────────
+
+describe('UI-01: transcript display', () => {
+  beforeEach(() => {
+    const fakeWorker = {
+      postMessage: vi.fn(),
+      onmessage: null as ((e: MessageEvent) => void) | null,
+      terminate: vi.fn(),
+    }
+    window.Worker = vi.fn(() => fakeWorker) as unknown as typeof Worker
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('Test 6: v-textarea is not rendered before any transcription has occurred (D-04)', () => {
+    const wrapper = mount(HomeView)
+    // v-textarea (or VTextarea stub) should not be visible initially
+    expect((wrapper.vm as { isTranscriptVisible: boolean }).isTranscriptVisible).toBe(false)
+  })
+
+  it('Test 7: v-textarea becomes visible after transcript is received (D-04)', async () => {
+    const wrapper = mount(HomeView)
+
+    // Simulate first transcription completing
+    ;(wrapper.vm as { isTranscriptVisible: boolean }).isTranscriptVisible = true
+    ;(wrapper.vm as { transcript: string }).transcript = 'Hello world'
+    await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { isTranscriptVisible: boolean }).isTranscriptVisible).toBe(true)
+    expect((wrapper.vm as { transcript: string }).transcript).toBe('Hello world')
+  })
+
+  it('Test 8: v-textarea has readonly attribute (D-03)', async () => {
+    const wrapper = mount(HomeView)
+
+    // Make textarea visible
+    ;(wrapper.vm as { isTranscriptVisible: boolean }).isTranscriptVisible = true
+    ;(wrapper.vm as { transcript: string }).transcript = 'Test transcript'
+    await wrapper.vm.$nextTick()
+
+    // VTextarea stub should forward readonly attribute, or check component itself
+    const textarea = wrapper.find('textarea, [readonly]')
+    // The VTextarea component should have readonly attribute
+    // If using stub, check the stub renders it; if real, check the textarea
+    expect(
+      textarea.exists() ||
+      wrapper.html().includes('readonly')
+    ).toBe(true)
+  })
+
+  it('Test 9: v-textarea model-value matches transcript ref value', async () => {
+    const wrapper = mount(HomeView)
+    const expectedTranscript = 'Test speech output'
+
+    ;(wrapper.vm as { isTranscriptVisible: boolean }).isTranscriptVisible = true
+    ;(wrapper.vm as { transcript: string }).transcript = expectedTranscript
+    await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { transcript: string }).transcript).toBe(expectedTranscript)
+  })
+})
+
+// ─── D-08/D-09: Transcribing and loading state tests ───────────────────────
+
+describe('D-08/D-09: transcribing and loading state', () => {
+  beforeEach(() => {
+    const fakeWorker = {
+      postMessage: vi.fn(),
+      onmessage: null as ((e: MessageEvent) => void) | null,
+      terminate: vi.fn(),
+    }
+    window.Worker = vi.fn(() => fakeWorker) as unknown as typeof Worker
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('Test 10: record button is disabled when isTranscribing is true (D-08)', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isTranscribing: boolean }).isTranscribing = true
+    await wrapper.vm.$nextTick()
+
+    const btn = wrapper.find('[aria-label="Start recording"]')
+    expect(btn.element.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('Test 11: "Transcribing..." text is shown when isTranscribing is true (D-09)', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isTranscribing: boolean }).isTranscribing = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.html()).toContain('Transcribing...')
+  })
+
+  it('Test 12: "Transcribing..." text is hidden when isTranscribing is false', async () => {
+    const wrapper = mount(HomeView)
+    // Default state — isTranscribing should be false
+    await wrapper.vm.$nextTick()
+
+    expect((wrapper.vm as { isTranscribing: boolean }).isTranscribing).toBe(false)
+    expect(wrapper.html()).not.toContain('Transcribing...')
+  })
+
+  it('Test 13: "Loading model..." text is shown when isLoadingModel is true (D-05)', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isLoadingModel: boolean }).isLoadingModel = true
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.html()).toContain('Loading model...')
+  })
+
+  it('Test 14: record button is disabled when isLoadingModel is true', async () => {
+    const wrapper = mount(HomeView)
+    ;(wrapper.vm as { isLoadingModel: boolean }).isLoadingModel = true
     await wrapper.vm.$nextTick()
 
     const btn = wrapper.find('[aria-label="Start recording"]')

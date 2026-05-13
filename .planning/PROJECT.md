@@ -12,7 +12,7 @@ Prove to the customer that production-quality voice-to-text input — in German 
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ App can later be configured to use a local Node.js/whisper.cpp server instead of in-browser inference — Phase 4 (AsrBackend interface, createBackend factory, BACKENDS.md swap docs)
 
 ### Active
 
@@ -22,7 +22,6 @@ Prove to the customer that production-quality voice-to-text input — in German 
 - [ ] App works for German and English speech without manual language selection
 - [ ] Status and progress information surface via toasts or similar non-intrusive widgets
 - [ ] No audio or transcription data is sent to any external server
-- [ ] App can later be configured to use a local Node.js/whisper.cpp server instead of in-browser inference
 
 ### Out of Scope
 
@@ -53,7 +52,7 @@ Prove to the customer that production-quality voice-to-text input — in German 
 | @xenova/transformers over server-first | In-browser avoids backend setup friction for a demo; clear privacy story | — Pending |
 | Whisper multilingual base/small | Handles German + English; small enough to download; better than tiny for accuracy | — Pending |
 | Web Worker for inference | Keeps UI responsive during model load and transcription | — Pending |
-| Abstraction layer for ASR backend | Allows future swap to local server without rewriting the UI | — Pending |
+| Abstraction layer for ASR backend | Allows future swap to local server without rewriting the UI | ✓ Shipped Phase 4 |
 
 ## Evolution
 
@@ -73,4 +72,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-13 after initialization*
+*Last updated: 2026-05-13 after Phase 4*

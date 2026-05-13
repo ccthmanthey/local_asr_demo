@@ -29,12 +29,12 @@ describe('ASR-02: worker message routing', () => {
     })
   })
 
-  it('calls pipeline with task automatic-speech-recognition and model Xenova/whisper-small on load', async () => {
+  it('calls pipeline with task automatic-speech-recognition and model onnx-community/whisper-small on load', async () => {
     await workerModule.handleMessage({ data: { type: 'load' } } as MessageEvent)
 
     expect(mockPipeline).toHaveBeenCalledWith(
       'automatic-speech-recognition',
-      'Xenova/whisper-small',
+      'onnx-community/whisper-small',
       expect.anything()
     )
   })

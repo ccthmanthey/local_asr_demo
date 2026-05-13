@@ -20,7 +20,7 @@ export type WorkerOutMessage =
 
 export class PipelineSingleton {
   static task = 'automatic-speech-recognition' as const
-  static model = 'Xenova/whisper-small'
+  static model = 'onnx-community/whisper-small'
   static instance: Promise<Transcriber> | null = null
 
   static getInstance(progress_callback?: (x: unknown) => void): Promise<Transcriber> {

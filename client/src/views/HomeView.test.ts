@@ -160,13 +160,14 @@ describe('ASR-01: composable lifecycle', () => {
     }) as unknown as typeof AudioContext
 
     window.MediaRecorder = vi.fn(function () {
-      return {
+      const rec = {
         start: vi.fn(),
-        stop: vi.fn(),
+        stop: vi.fn(function () { if (rec.onstop) rec.onstop() }),
         ondataavailable: null as ((e: Event) => void) | null,
         onstop: null as (() => void) | null,
         mimeType: 'audio/webm',
       }
+      return rec
     }) as unknown as typeof MediaRecorder
 
     mockAsr.init.mockImplementation(async () => {
@@ -468,7 +469,8 @@ describe('UI-02: status toasts', () => {
       }
     }) as unknown as typeof AudioContext
     window.MediaRecorder = vi.fn(function () {
-      return { start: vi.fn(), stop: vi.fn(), ondataavailable: null, onstop: null, mimeType: 'audio/webm' }
+      const rec = { start: vi.fn(), stop: vi.fn(function () { if (rec.onstop) rec.onstop() }), ondataavailable: null as ((e: Event) => void) | null, onstop: null as (() => void) | null, mimeType: 'audio/webm' }
+      return rec
     }) as unknown as typeof MediaRecorder
 
     mockAsr.init.mockImplementation(async () => {

@@ -172,22 +172,15 @@ async function stopRecording() {
   const recorder = mediaRecorder
   const mimeType = recorder.mimeType
 
-  // Attach onstop BEFORE calling stop() so we capture the final chunk
-  recorder.onstop = async () => {
-    const blob = new Blob(audioChunks, { type: mimeType })
-    pushToast('Transcribing...', 'info', 3000)
-    try {
-      await asr.transcribe(blob)
-      isTranscriptVisible.value = true
-      toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
-      pushToast('Transcription complete', 'success', 3000)
-    } catch {
-      toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
-      pushToast('Transcription failed', 'error', -1)
-    }
-  }
+  // Wait for recorder to fully stop and deliver final chunks
+  await new Promise<void>((resolve) => {
+    recorder.onstop = () => resolve()
+    recorder.stop()
+  })
 
-  recorder.stop()
+  const blob = new Blob(audioChunks, { type: mimeType })
+
+  // Clean up media resources
   mediaStream?.getTracks().forEach(t => t.stop())
   if (audioContext) {
     await audioContext.close()
@@ -197,6 +190,18 @@ async function stopRecording() {
   mediaStream = null
   audioContext = null
   isRecording.value = false
+
+  // Now transcribe with complete audio data
+  pushToast('Transcribing...', 'info', 3000)
+  try {
+    await asr.transcribe(blob)
+    isTranscriptVisible.value = true
+    toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
+    pushToast('Transcription complete', 'success', 3000)
+  } catch {
+    toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
+    pushToast('Transcription failed', 'error', -1)
+  }
   pushToast('Recording stopped', 'info', 3000)
 }
 

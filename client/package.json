@@ -1,0 +1,31 @@
+{
+  "name": "local-asr-poc-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --build && vite build",
+    "type-check": "vue-tsc --build --force",
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/roboto": "5.2.10",
+    "@mdi/font": "7.4.47",
+    "pinia": "3.0.4",
+    "vue": "3.5.34",
+    "vue-router": "5.0.7",
+    "vuetify": "4.0.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.6",
+    "@vue/test-utils": "2.4.10",
+    "@vue/tsconfig": "0.9.1",
+    "jsdom": "29.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.0.12",
+    "vite-plugin-vuetify": "2.1.3",
+    "vitest": "4.1.6",
+    "vue-tsc": "3.2.8"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "local-asr-poc-server",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "tsx": "4.21.0",
+    "typescript": "6.0.3"
+  }
+}

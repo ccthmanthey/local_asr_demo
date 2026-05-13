@@ -3,9 +3,15 @@ import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 
 export default defineConfig({
-  plugins: [vue(), vuetify()],
+  plugins: [vue(), vuetify({ styles: 'none' })],
   test: {
     environment: 'jsdom',
     globals: true,
+    setupFiles: ['src/test-setup.ts'],
+    server: {
+      deps: {
+        inline: ['vuetify'],
+      },
+    },
   },
 })

@@ -27,7 +27,7 @@ const bars = ref<number[]>(new Array(BAR_COUNT).fill(0))
 let rafId: number | null = null
 
 function readLevels() {
-  if (!props.analyser) return
+  if (!props.analyser || typeof props.analyser.getByteFrequencyData !== 'function') return
   const data = new Uint8Array(props.analyser.frequencyBinCount)
   props.analyser.getByteFrequencyData(data)
   const step = Math.floor(data.length / BAR_COUNT)

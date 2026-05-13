@@ -10,7 +10,7 @@
 
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
-| 1 | Scaffold & Recording | 1/4 | In Progress|  |
+| 1 | Scaffold & Recording | 2/4 | In Progress |  |
 | 2 | Whisper Integration | End-to-end: speak → transcribe → display | ASR-01, ASR-02, UI-01 | 3 |
 | 3 | UX Polish | Model download progress, toasts, privacy badge | ASR-03, UI-02, UI-03 | 3 |
 | 4 | Architecture Cleanup | Abstraction layer, server-swap seam, production readiness | ASR-04 | 2 |
@@ -24,11 +24,11 @@
 **Goal:** A working Vue 3 + Vuetify 4 app with microphone recording that compiles, runs, and lets the user record audio — no ASR yet.
 **Mode:** mvp
 **Requirements:** AUDIO-01, AUDIO-02, AUDIO-03
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 
 Plans:
 - [x] 01-01-PLAN.md — Wave 0 test stubs: vitest config, HomeView.test.ts (AUDIO-01, AUDIO-02), LevelBars.test.ts (AUDIO-03)
-- [ ] 01-02-PLAN.md — Monorepo scaffold: root package.json, client/ + server/ config files, all dependencies installed
+- [x] 01-02-PLAN.md — Monorepo scaffold: root package.json, client/ + server/ config files, all dependencies installed
 - [ ] 01-03-PLAN.md — Implementation: Vuetify plugin, App bootstrap, LevelBars component, HomeView recording UI
 - [ ] 01-04-PLAN.md — Human verify: visual check, mic recording, level bar animation, permission denial flow
 

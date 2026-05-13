@@ -12,7 +12,7 @@
 |---|-------|------|--------------|------------------|
 | 1 | Scaffold & Recording | 2/4 | In Progress |  |
 | 2 | Whisper Integration | 3/3 | Complete | ✓ |
-| 3 | UX Polish | Model download progress, toasts, privacy badge | ASR-03, UI-02, UI-03 | 3 |
+| 3 | UX Polish | 2/2 | Complete | ✓ |
 | 4 | Architecture Cleanup | 2/2 | Complete | ✓ |
 
 ---
@@ -68,14 +68,14 @@ Plans:
 **Goal:** Professional demo-quality experience: model loads with progress feedback, status is communicated clearly, and privacy story is visible.
 **Mode:** mvp
 **Requirements:** ASR-03, UI-02, UI-03
-**Plans:** 2 plans
+**Plans:** 2/2 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 03-01-PLAN.md — Progress bar + privacy chip: test stubs, WorkerOutMessage type extension, progress_total handler, v-progress-linear, v-chip, ASR-03 + UI-03 tests
+- [x] 03-01-PLAN.md — Progress bar + privacy chip: test stubs, WorkerOutMessage type extension, progress_total handler, v-progress-linear, v-chip, ASR-03 + UI-03 tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 03-02-PLAN.md — Toast system + human verify: pushToast helper, 5 toast triggers, UI-02 tests, visual verification of all Phase 3 features
+- [x] 03-02-PLAN.md — Toast system + human verify: pushToast helper, 5 toast triggers, UI-02 tests, visual verification of all Phase 3 features
 
 **Success Criteria:**
 1. On first load, the model download shows a progress indicator (toast or progress bar) with a percentage or file size; on subsequent loads the model is served from cache with no download

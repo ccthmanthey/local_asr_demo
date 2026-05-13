@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: In progress
-stopped_at: Phase 4 context gathered
-last_updated: "2026-05-13T18:30:16.634Z"
+status: Complete
+stopped_at: Completed 04-02-PLAN.md — useAsr composable, HomeView refactor, BACKENDS.md, human verification approved
+last_updated: "2026-05-13T19:05:00Z"
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 11
-  completed_plans: 10
-  percent: 91
+  completed_plans: 11
+  percent: 100
 ---
 
 # Project State
@@ -71,12 +71,16 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - addEventListener used instead of onmessage= to allow concurrent init/transcribe handlers on same worker (RESEARCH Pitfall 3) (04-01)
 - VITE_ASR_BACKEND ?? 'browser' default; createBackend factory throws for server/unknown values (T-04-01 mitigation) (04-01)
 - vi.stubEnv('VITE_ASR_BACKEND', '') stubs to empty string not undefined; factory test for "unset" must omit stub entirely so ?? kicks in (04-01)
+- isLoadingModel stays as local ref in HomeView — controls loading UI around asr.init(), not coupled to backend lifecycle (04-02)
+- isTranscriptVisible stays as local ref in HomeView — set to true after asr.transcribe() resolves (04-02)
+- HomeView tests mock vi.mock('../asr/useAsr') boundary returning plain writable refs (not readonly()) for direct test control (04-02)
+- transcribe() in useAsr.ts does not re-throw — sets error.value; HomeView stopRecording onstop handles toast feedback (04-02)
 
 ## Last Session
 
-- **Timestamp:** 2026-05-13T18:29:00Z
-- **Stopped at:** Completed 04-01-PLAN.md — AsrBackend abstraction layer with BrowserAsrBackend and createBackend factory
-- **Resume:** Phase 04 Plan 02 — useAsr composable and HomeView refactoring
+- **Timestamp:** 2026-05-13T19:05:00Z
+- **Stopped at:** Completed 04-02-PLAN.md — useAsr composable, HomeView refactor, BACKENDS.md, human verification approved
+- **Resume:** None — all phases and plans complete
 
 ---
 *Initialized: 2026-05-13*
@@ -87,3 +91,4 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 *02-01 executed: 2026-05-13*
 *02-02 executed: 2026-05-13*
 *04-01 executed: 2026-05-13*
+*04-02 executed: 2026-05-13*

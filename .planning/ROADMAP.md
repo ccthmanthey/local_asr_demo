@@ -13,7 +13,7 @@
 | 1 | Scaffold & Recording | 2/4 | In Progress |  |
 | 2 | Whisper Integration | 3/3 | Complete | ✓ |
 | 3 | UX Polish | Model download progress, toasts, privacy badge | ASR-03, UI-02, UI-03 | 3 |
-| 4 | Architecture Cleanup | 1/2 | In Progress|  |
+| 4 | Architecture Cleanup | 2/2 | Complete | ✓ |
 
 ---
 
@@ -89,7 +89,7 @@ Plans:
 **Goal:** The ASR backend is hidden behind a clean interface, documented so a developer can swap in a local Node.js/whisper.cpp server with minimal changes.
 **Mode:** mvp
 **Requirements:** ASR-04
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans executed
 
 Plans:
 **Wave 1**
@@ -131,3 +131,4 @@ Plans:
 *Updated: 2026-05-13 — Phase 2 complete (human verification approved, WebGPU acceleration added)*
 *Updated: 2026-05-13 — Phase 3 plans added*
 *Updated: 2026-05-13 — Phase 4 plans added*
+*Updated: 2026-05-13 — Phase 4 complete (useAsr composable, HomeView refactor, BACKENDS.md, human verification approved)*

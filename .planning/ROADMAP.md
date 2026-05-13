@@ -1,0 +1,94 @@
+# Roadmap: Local ASR Demo
+
+**Milestone:** v1.0 — Working in-browser ASR demonstrator
+**Mode:** Vertical MVP — each phase delivers a runnable end-to-end slice
+**Requirements:** 10 v1 requirements across 4 phases
+
+---
+
+## Phase Overview
+
+| # | Phase | Goal | Requirements | Success Criteria |
+|---|-------|------|--------------|------------------|
+| 1 | Scaffold & Recording | Working mic recorder in a polished Vue/Vuetify shell | AUDIO-01, AUDIO-02, AUDIO-03 | 3 |
+| 2 | Whisper Integration | End-to-end: speak → transcribe → display | ASR-01, ASR-02, UI-01 | 3 |
+| 3 | UX Polish | Model download progress, toasts, privacy badge | ASR-03, UI-02, UI-03 | 3 |
+| 4 | Architecture Cleanup | Abstraction layer, server-swap seam, production readiness | ASR-04 | 2 |
+
+---
+
+## Phase Details
+
+### Phase 1: Scaffold & Recording
+
+**Goal:** A working Vue 3 + Vuetify 3 project with microphone recording that compiles, runs, and lets the user record audio — no ASR yet.
+**Mode:** mvp
+**Requirements:** AUDIO-01, AUDIO-02, AUDIO-03
+
+**Success Criteria:**
+1. `npm run dev` starts the app and it renders a Material Design 3 interface with a record button and a (empty) transcript label
+2. Clicking the button requests microphone permission; if denied, the app displays a clear explanation of why mic access is needed
+3. While recording is active, a visual indicator (waveform, level meter, or animated icon) confirms the mic is picking up audio
+
+---
+
+### Phase 2: Whisper Integration
+
+**Goal:** Full end-to-end flow: user presses stop, and a real transcription (German or English) appears in the label.
+**Mode:** mvp
+**Requirements:** ASR-01, ASR-02, UI-01
+
+**Success Criteria:**
+1. After recording stops, the Whisper model (running in a Web Worker via `@xenova/transformers`) processes the audio and returns a transcription
+2. Transcribed text appears in the label/text area — German speech produces correct German text, English speech produces correct English text
+3. The UI remains responsive during transcription (no freezing — inference runs off the main thread)
+
+---
+
+### Phase 3: UX Polish
+
+**Goal:** Professional demo-quality experience: model loads with progress feedback, status is communicated clearly, and privacy story is visible.
+**Mode:** mvp
+**Requirements:** ASR-03, UI-02, UI-03
+
+**Success Criteria:**
+1. On first load, the model download shows a progress indicator (toast or progress bar) with a percentage or file size; on subsequent loads the model is served from cache with no download
+2. The user receives toast notifications for: recording started, recording stopped, transcription in progress, transcription complete, and any errors
+3. A visible badge, chip, or label in the UI confirms that audio processing is local — no data sent externally
+
+---
+
+### Phase 4: Architecture Cleanup
+
+**Goal:** The ASR backend is hidden behind a clean interface, documented so a developer can swap in a local Node.js/whisper.cpp server with minimal changes.
+**Mode:** mvp
+**Requirements:** ASR-04
+
+**Success Criteria:**
+1. A defined TypeScript interface (e.g., `AsrBackend`) decouples the UI from the `@xenova/transformers` implementation — a different backend can be plugged in by implementing the interface
+2. A short README section documents the swap procedure (what interface to implement, how to configure the endpoint)
+
+---
+
+## Requirement Traceability
+
+| Requirement | Phase | Description |
+|-------------|-------|-------------|
+| AUDIO-01 | Phase 1 | Start/stop recording button |
+| AUDIO-02 | Phase 1 | Mic permission handling |
+| AUDIO-03 | Phase 1 | Audio level visual indicator |
+| ASR-01 | Phase 2 | In-browser Whisper via @xenova/transformers + Web Worker |
+| ASR-02 | Phase 2 | Multilingual (German + English), auto-detect |
+| UI-01 | Phase 2 | Transcript label |
+| ASR-03 | Phase 3 | Model download progress + caching |
+| UI-02 | Phase 3 | Status toasts |
+| UI-03 | Phase 3 | Privacy indicator |
+| ASR-04 | Phase 4 | Abstraction layer for backend swap |
+
+**Coverage:**
+- v1 requirements: 10 total
+- Mapped to phases: 10
+- Unmapped: 0 ✓
+
+---
+*Roadmap created: 2026-05-13*

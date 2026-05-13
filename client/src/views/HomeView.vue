@@ -184,6 +184,8 @@ function handleWorkerMessage(event: MessageEvent): void {
     isTranscribing.value = false
     isTranscriptVisible.value = true
     asrError.value = ''
+    // Drop any pending "Transcribing..." toast so it doesn't appear after text is visible
+    toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
     pushToast('Transcription complete', 'success', 3000)
     return
   }
@@ -191,6 +193,7 @@ function handleWorkerMessage(event: MessageEvent): void {
   if (data.status === 'error') {
     asrError.value = data.message ?? 'Unknown error'
     isTranscribing.value = false
+    toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
     pushToast(data.message ?? 'An error occurred', 'error', -1)
     return
   }

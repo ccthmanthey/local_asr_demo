@@ -8,17 +8,19 @@
             <v-card-text class="d-flex flex-column align-center gap-6">
               <LevelBars :analyser="analyserNode" :active="isRecording" />
               <p v-if="isRecording" class="text-body-2 text-medium-emphasis">Listening...</p>
+              <p v-if="isLoadingModel" class="text-body-2 text-medium-emphasis">Loading model...</p>
+              <p v-if="isTranscribing" class="text-body-2 text-medium-emphasis" aria-busy="true">Transcribing...</p>
               <v-btn
                 icon
                 size="x-large"
                 rounded="circle"
                 color="primary"
                 :variant="isRecording ? 'elevated' : 'tonal'"
-                :disabled="micDenied"
+                :disabled="micDenied || isTranscribing || isLoadingModel"
                 :aria-label="isRecording ? 'Stop recording' : 'Start recording'"
                 @click="toggleRecording"
               >
-                <v-icon>{{ recordIcon }}</v-icon>
+                <v-icon :class="{ 'mdi-spin': isLoadingModel }">{{ recordIcon }}</v-icon>
               </v-btn>
               <v-alert
                 v-if="micDenied"
@@ -29,6 +31,25 @@
               >
                 Microphone access was denied. Please allow mic access in your browser settings to use this app.
               </v-alert>
+              <v-alert
+                v-if="asrError"
+                type="error"
+                variant="outlined"
+                prominent
+                class="mt-4"
+              >
+                Transcription failed. Please try again.
+              </v-alert>
+              <v-textarea
+                v-show="isTranscriptVisible"
+                :model-value="transcript"
+                readonly
+                auto-grow
+                rows="3"
+                variant="outlined"
+                label="Transcript"
+                class="mt-4"
+              />
             </v-card-text>
           </v-card>
         </v-col>
@@ -41,23 +62,99 @@
 import { ref, computed } from 'vue'
 import LevelBars from '../components/LevelBars.vue'
 
+// ── Reactive state ──────────────────────────────────────────────────────────
 const isRecording = ref<boolean>(false)
 const micDenied = ref<boolean>(false)
 const analyserNode = ref<AnalyserNode | null>(null)
+const isTranscribing = ref<boolean>(false)
+const isLoadingModel = ref<boolean>(false)
+const transcript = ref<string>('')
+const isTranscriptVisible = ref<boolean>(false)
+const asrError = ref<string>('')
+
+// ── Non-reactive variables ──────────────────────────────────────────────────
 let mediaRecorder: MediaRecorder | null = null
 let mediaStream: MediaStream | null = null
 let audioContext: AudioContext | null = null
 let startInProgress = false
+let asrWorker: Worker | null = null
+let workerReady = false
+let audioChunks: Blob[] = []
 
+// ── Computed ────────────────────────────────────────────────────────────────
 const recordIcon = computed<string>(() => {
   if (micDenied.value) return 'mdi-microphone-off'
+  if (isLoadingModel.value) return 'mdi-loading'
   if (isRecording.value) return 'mdi-stop'
   return 'mdi-microphone'
 })
 
+// ── Audio conversion ────────────────────────────────────────────────────────
+
+/**
+ * Convert a recorded audio Blob to a 16 kHz mono Float32Array suitable for
+ * Whisper. Creates its own AudioContext so the stream AudioContext can be
+ * closed independently. Resamples via OfflineAudioContext if needed.
+ */
+async function blobToFloat32Array(blob: Blob): Promise<Float32Array> {
+  const arrayBuffer = await blob.arrayBuffer()
+  const audioCtx = new AudioContext()
+  let decoded: AudioBuffer
+  try {
+    decoded = await audioCtx.decodeAudioData(arrayBuffer)
+  } finally {
+    await audioCtx.close()
+  }
+  const sourceSampleRate = decoded.sampleRate
+  const targetSampleRate = 16000
+  if (sourceSampleRate === targetSampleRate) {
+    return decoded.getChannelData(0).slice()
+  }
+  const targetLength = Math.round(decoded.length * targetSampleRate / sourceSampleRate)
+  const offlineCtx = new OfflineAudioContext(1, targetLength, targetSampleRate)
+  const source = offlineCtx.createBufferSource()
+  source.buffer = decoded
+  source.connect(offlineCtx.destination)
+  source.start()
+  const resampled = await offlineCtx.startRendering()
+  return resampled.getChannelData(0).slice()
+}
+
+// ── Worker message handler ──────────────────────────────────────────────────
+
+function handleWorkerMessage(event: MessageEvent): void {
+  const data = event.data as { status: string; text?: string; message?: string }
+
+  if (data.status === 'ready') {
+    workerReady = true
+    isLoadingModel.value = false
+    // Auto-start recording after model is ready (D-06)
+    void startRecording()
+    return
+  }
+
+  if (data.status === 'complete') {
+    transcript.value = data.text ?? ''
+    isTranscribing.value = false
+    isTranscriptVisible.value = true
+    asrError.value = ''
+    return
+  }
+
+  if (data.status === 'error') {
+    asrError.value = data.message ?? 'Unknown error'
+    isTranscribing.value = false
+    return
+  }
+  // Progress messages (initiate, progress, done) — no action needed for Phase 2
+}
+
+// ── Recording functions ─────────────────────────────────────────────────────
+
 async function startRecording() {
   if (startInProgress || isRecording.value) return
   startInProgress = true
+  audioChunks = []
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
       micDenied.value = true
@@ -74,6 +171,10 @@ async function startRecording() {
     mediaStream = stream
     audioContext = audioCtx
     const recorder = new MediaRecorder(stream)
+    // CRITICAL: set ondataavailable BEFORE calling start() (RESEARCH.md Pitfall 6)
+    recorder.ondataavailable = (e: BlobEvent) => {
+      if (e.data.size > 0) audioChunks.push(e.data)
+    }
     recorder.start()
     mediaRecorder = recorder
     isRecording.value = true
@@ -92,7 +193,27 @@ async function startRecording() {
 }
 
 async function stopRecording() {
-  mediaRecorder?.stop()
+  if (!mediaRecorder) return
+
+  const recorder = mediaRecorder
+  const mimeType = recorder.mimeType
+
+  // Attach onstop BEFORE calling stop() so we capture the final chunk
+  recorder.onstop = async () => {
+    const blob = new Blob(audioChunks, { type: mimeType })
+    try {
+      const float32Array = await blobToFloat32Array(blob)
+      if (asrWorker) {
+        asrWorker.postMessage({ type: 'run', audio: float32Array }, [float32Array.buffer])
+        isTranscribing.value = true
+      }
+    } catch (err: unknown) {
+      console.error('blobToFloat32Array failed:', err)
+      asrError.value = 'Audio conversion failed. Please try again.'
+    }
+  }
+
+  recorder.stop()
   mediaStream?.getTracks().forEach(t => t.stop())
   if (audioContext) {
     await audioContext.close()
@@ -105,10 +226,27 @@ async function stopRecording() {
 }
 
 async function toggleRecording() {
+  // Guard: prevent double-trigger during model load or transcription
+  if (isLoadingModel.value || isTranscribing.value) return
+
   if (isRecording.value) {
     await stopRecording()
-  } else {
-    startRecording()
+    return
+  }
+
+  if (!asrWorker) {
+    // First click: lazy-init worker and start model loading (D-05)
+    asrWorker = new Worker(new URL('../workers/asr.worker.ts', import.meta.url), { type: 'module' })
+    asrWorker.onmessage = handleWorkerMessage
+    asrWorker.postMessage({ type: 'load' })
+    isLoadingModel.value = true
+    // Recording auto-starts when { status: 'ready' } arrives (D-06)
+    return
+  }
+
+  // Subsequent clicks: worker already initialized and ready
+  if (workerReady) {
+    void startRecording()
   }
 }
 </script>

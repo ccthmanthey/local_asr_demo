@@ -17,5 +17,14 @@ config.global.stubs = {
     props: ['type', 'variant', 'prominent'],
     template: '<div class="v-alert" :type="type" role="alert"><slot /></div>',
   },
+
+  // VTextarea's 'readonly' prop is not automatically forwarded to the DOM textarea
+  // element by Vuetify. We stub VTextarea to render a native textarea that inherits
+  // the readonly attribute so tests can verify it via wrapper.find('[readonly]') or
+  // wrapper.html().includes('readonly').
+  VTextarea: {
+    props: ['modelValue', 'readonly', 'autoGrow', 'rows', 'variant', 'label'],
+    template: '<textarea class="v-textarea" :value="modelValue" :readonly="readonly || undefined" :aria-label="label"></textarea>',
+  },
 }
 

@@ -12,14 +12,52 @@ beforeEach(() => {
 })
 
 describe('AUDIO-01: record toggle', () => {
-  it('button click calls getUserMedia', async () => {
+  // With the two-path toggleRecording flow (D-05/D-06), the first button click creates
+  // a Worker and posts { type: 'load' }. getUserMedia is only called after the worker
+  // posts { status: 'ready' }. These tests mock the Worker and simulate the ready event.
+
+  let fakeWorkerForAudio: {
+    postMessage: ReturnType<typeof vi.fn>
+    onmessage: ((e: MessageEvent) => void) | null
+    terminate: ReturnType<typeof vi.fn>
+  }
+
+  beforeEach(() => {
+    fakeWorkerForAudio = {
+      postMessage: vi.fn(),
+      onmessage: null,
+      terminate: vi.fn(),
+    }
+    window.Worker = vi.fn(function () { return fakeWorkerForAudio }) as unknown as typeof Worker
+  })
+
+  it('button click calls getUserMedia after worker sends ready', async () => {
     const mockStream = { getTracks: () => [] }
     ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockResolvedValue(mockStream)
 
+    window.MediaRecorder = vi.fn(function () {
+      return { start: vi.fn(), stop: vi.fn(), ondataavailable: null, mimeType: 'audio/webm' }
+    }) as unknown as typeof MediaRecorder
+    window.AudioContext = vi.fn(function () {
+      return {
+        createMediaStreamSource: vi.fn(() => ({ connect: vi.fn() })),
+        createAnalyser: vi.fn(() => ({ fftSize: 0, smoothingTimeConstant: 0, frequencyBinCount: 128 })),
+        close: vi.fn().mockResolvedValue(undefined),
+      }
+    }) as unknown as typeof AudioContext
+
     const wrapper = mount(HomeView)
     const recordBtn = wrapper.find('[aria-label="Start recording"]')
+    // First click: creates worker, starts model load
     await recordBtn.trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate worker ready — should trigger startRecording → getUserMedia
+    if (fakeWorkerForAudio.onmessage) {
+      fakeWorkerForAudio.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await wrapper.vm.$nextTick()
 
     expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled()
   })
@@ -30,7 +68,7 @@ describe('AUDIO-01: record toggle', () => {
 
     // Mock MediaRecorder globally — not in jsdom
     window.MediaRecorder = vi.fn(function () {
-      return { start: vi.fn(), stop: vi.fn() }
+      return { start: vi.fn(), stop: vi.fn(), ondataavailable: null, mimeType: 'audio/webm' }
     }) as unknown as typeof MediaRecorder
 
     // Mock AudioContext globally — not in jsdom
@@ -48,7 +86,14 @@ describe('AUDIO-01: record toggle', () => {
 
     const wrapper = mount(HomeView)
     const recordBtn = wrapper.find('[aria-label="Start recording"]')
+    // First click: creates worker, starts model load
     await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate worker ready — triggers startRecording
+    if (fakeWorkerForAudio.onmessage) {
+      fakeWorkerForAudio.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+    }
     // Wait for the async getUserMedia promise to resolve
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
@@ -63,9 +108,20 @@ describe('AUDIO-02: mic permission denial', () => {
       new DOMException('', 'NotAllowedError')
     )
 
+    // With the two-path flow, first click creates a Worker; getUserMedia is called only
+    // after the worker sends { status: 'ready' }. Mock Worker so the test can reach getUserMedia.
+    const fakeW = { postMessage: vi.fn(), onmessage: null as ((e: MessageEvent) => void) | null, terminate: vi.fn() }
+    window.Worker = vi.fn(function () { return fakeW }) as unknown as typeof Worker
+
     const wrapper = mount(HomeView)
     const recordBtn = wrapper.find('[aria-label="Start recording"]')
     await recordBtn.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    // Simulate worker ready → triggers startRecording → getUserMedia rejects
+    if (fakeW.onmessage) {
+      fakeW.onmessage(new MessageEvent('message', { data: { status: 'ready' } }))
+    }
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
 
@@ -109,7 +165,10 @@ describe('ASR-01: worker lifecycle', () => {
       onmessage: null,
       terminate: vi.fn(),
     }
-    WorkerConstructor = vi.fn(() => fakeWorker)
+    // Must use regular function (not arrow fn) — vi.fn with arrow fn cannot be called with `new`
+    // in Vitest 4 (arrow functions cannot be constructors); mirrors the existing MediaRecorder
+    // mock pattern in this file (lines 32-47).
+    WorkerConstructor = vi.fn(function () { return fakeWorker })
     window.Worker = WorkerConstructor as unknown as typeof Worker
 
     // Mock AudioContext and MediaRecorder for tests that start recording
@@ -226,7 +285,8 @@ describe('UI-01: transcript display', () => {
       onmessage: null as ((e: MessageEvent) => void) | null,
       terminate: vi.fn(),
     }
-    window.Worker = vi.fn(() => fakeWorker) as unknown as typeof Worker
+    // Regular function (not arrow fn) to support `new Worker(...)` constructor call
+    window.Worker = vi.fn(function () { return fakeWorker }) as unknown as typeof Worker
   })
 
   afterEach(() => {
@@ -290,7 +350,8 @@ describe('D-08/D-09: transcribing and loading state', () => {
       onmessage: null as ((e: MessageEvent) => void) | null,
       terminate: vi.fn(),
     }
-    window.Worker = vi.fn(() => fakeWorker) as unknown as typeof Worker
+    // Regular function (not arrow fn) to support `new Worker(...)` constructor call
+    window.Worker = vi.fn(function () { return fakeWorker }) as unknown as typeof Worker
   })
 
   afterEach(() => {

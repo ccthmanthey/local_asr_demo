@@ -10,24 +10,24 @@
               <p v-if="isRecording" class="text-body-2 text-medium-emphasis">Listening...</p>
               <div v-if="isLoadingModel" class="w-100">
                 <p class="text-body-2 text-medium-emphasis mb-1">
-                  Loading model{{ downloadProgress > 0 ? `... ${downloadProgress}%` : '...' }}
+                  Loading model{{ asr.progress.value > 0 ? `... ${asr.progress.value}%` : '...' }}
                 </p>
                 <v-progress-linear
-                  :model-value="downloadProgress"
+                  :model-value="asr.progress.value"
                   color="primary"
                   bg-color="surface-variant"
                   rounded
                   height="6"
                 />
               </div>
-              <p v-if="isTranscribing" class="text-body-2 text-medium-emphasis" aria-busy="true">Transcribing...</p>
+              <p v-if="asr.isTranscribing.value" class="text-body-2 text-medium-emphasis" aria-busy="true">Transcribing...</p>
               <v-btn
                 icon
                 size="x-large"
                 rounded="circle"
                 color="primary"
                 :variant="isRecording ? 'elevated' : 'tonal'"
-                :disabled="micDenied || isTranscribing || isLoadingModel"
+                :disabled="micDenied || asr.isTranscribing.value || isLoadingModel"
                 :aria-label="isRecording ? 'Stop recording' : 'Start recording'"
                 @click="toggleRecording"
               >
@@ -43,17 +43,17 @@
                 Microphone access was denied. Please allow mic access in your browser settings to use this app.
               </v-alert>
               <v-alert
-                v-if="asrError"
+                v-if="asr.error.value"
                 type="error"
                 variant="outlined"
                 prominent
                 class="mt-4"
               >
-                {{ asrError }}
+                {{ asr.error.value }}
               </v-alert>
               <v-textarea
                 v-show="isTranscriptVisible"
-                :model-value="transcript"
+                :model-value="asr.transcript.value"
                 readonly
                 auto-grow
                 rows="3"
@@ -86,17 +86,17 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import LevelBars from '../components/LevelBars.vue'
+import { useAsr } from '../asr/useAsr'
+
+// ── ASR composable ──────────────────────────────────────────────────────────
+const asr = useAsr()
 
 // ── Reactive state ──────────────────────────────────────────────────────────
 const isRecording = ref<boolean>(false)
 const micDenied = ref<boolean>(false)
 const analyserNode = ref<AnalyserNode | null>(null)
-const isTranscribing = ref<boolean>(false)
 const isLoadingModel = ref<boolean>(false)
-const transcript = ref<string>('')
 const isTranscriptVisible = ref<boolean>(false)
-const asrError = ref<string>('')
-const downloadProgress = ref<number>(0)
 
 interface ToastItem { text: string; color?: string; timeout?: number }
 const toastQueue = ref<ToastItem[]>([])
@@ -106,8 +106,6 @@ let mediaRecorder: MediaRecorder | null = null
 let mediaStream: MediaStream | null = null
 let audioContext: AudioContext | null = null
 let startInProgress = false
-let asrWorker: Worker | null = null
-let workerReady = false
 let audioChunks: Blob[] = []
 
 // ── Computed ────────────────────────────────────────────────────────────────
@@ -117,87 +115,6 @@ const recordIcon = computed<string>(() => {
   if (isRecording.value) return 'mdi-stop'
   return 'mdi-microphone'
 })
-
-// ── Audio conversion ────────────────────────────────────────────────────────
-
-/**
- * Convert a recorded audio Blob to a 16 kHz mono Float32Array suitable for
- * Whisper. Creates its own AudioContext so the stream AudioContext can be
- * closed independently. Resamples via OfflineAudioContext if needed.
- */
-async function blobToFloat32Array(blob: Blob): Promise<Float32Array> {
-  const arrayBuffer = await blob.arrayBuffer()
-  const audioCtx = new AudioContext()
-  let decoded: AudioBuffer
-  try {
-    decoded = await audioCtx.decodeAudioData(arrayBuffer)
-  } finally {
-    await audioCtx.close()
-  }
-  const sourceSampleRate = decoded.sampleRate
-  const targetSampleRate = 16000
-  if (sourceSampleRate === targetSampleRate) {
-    return decoded.getChannelData(0).slice()
-  }
-  const targetLength = Math.round(decoded.length * targetSampleRate / sourceSampleRate)
-  const offlineCtx = new OfflineAudioContext(1, targetLength, targetSampleRate)
-  const source = offlineCtx.createBufferSource()
-  source.buffer = decoded
-  source.connect(offlineCtx.destination)
-  source.start()
-  const resampled = await offlineCtx.startRendering()
-  return resampled.getChannelData(0).slice()
-}
-
-// ── Worker message handler ──────────────────────────────────────────────────
-
-function handleWorkerMessage(event: MessageEvent): void {
-  const data = event.data as {
-    status: string
-    text?: string
-    message?: string
-    progress?: number
-    device?: string
-  }
-
-  // Worker's own ready signal has 'device' field; library's ready events do not
-  if (data.status === 'ready' && 'device' in data) {
-    workerReady = true
-    isLoadingModel.value = false
-    // Auto-start recording after model is ready (D-06)
-    void startRecording()
-    return
-  }
-
-  // Aggregate download progress — single percentage for the progress bar (D-02)
-  if (data.status === 'progress_total') {
-    downloadProgress.value = Math.round(data.progress ?? 0)
-    return
-  }
-
-  // Library-level events requiring no action in the UI
-  if (['initiate', 'download', 'done'].includes(data.status)) { return }
-  if (data.status === 'ready' && !('device' in data)) { return }
-
-  if (data.status === 'complete') {
-    transcript.value = data.text ?? ''
-    isTranscribing.value = false
-    isTranscriptVisible.value = true
-    asrError.value = ''
-    // Drop any pending "Transcribing..." toast so it doesn't appear after text is visible
-    toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
-    pushToast('Transcription complete', 'success', 3000)
-    return
-  }
-
-  if (data.status === 'error') {
-    asrError.value = data.message ?? 'Unknown error'
-    isTranscribing.value = false
-    toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
-    pushToast(data.message ?? 'An error occurred', 'error', -1)
-    return
-  }
-}
 
 // ── Toast helper ────────────────────────────────────────────────────────────
 
@@ -242,7 +159,6 @@ async function startRecording() {
     ) {
       micDenied.value = true
     } else {
-      asrError.value = 'Failed to start recording. Please try again.'
       pushToast('Recording failed to start', 'error', -1)
     }
   } finally {
@@ -259,16 +175,15 @@ async function stopRecording() {
   // Attach onstop BEFORE calling stop() so we capture the final chunk
   recorder.onstop = async () => {
     const blob = new Blob(audioChunks, { type: mimeType })
+    pushToast('Transcribing...', 'info', 3000)
     try {
-      const float32Array = await blobToFloat32Array(blob)
-      if (asrWorker) {
-        asrWorker.postMessage({ type: 'run', audio: float32Array }, [float32Array.buffer])
-        isTranscribing.value = true
-        pushToast('Transcribing...', 'info', 3000)
-      }
-    } catch (err: unknown) {
-      asrError.value = 'Audio conversion failed. Please try again.'
-      pushToast('Audio conversion failed', 'error', -1)
+      await asr.transcribe(blob)
+      isTranscriptVisible.value = true
+      toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
+      pushToast('Transcription complete', 'success', 3000)
+    } catch {
+      toastQueue.value = toastQueue.value.filter((t) => t.text !== 'Transcribing...')
+      pushToast('Transcription failed', 'error', -1)
     }
   }
 
@@ -287,33 +202,30 @@ async function stopRecording() {
 
 async function toggleRecording() {
   // Guard: prevent double-trigger during model load or transcription
-  if (isLoadingModel.value || isTranscribing.value) return
+  if (isLoadingModel.value || asr.isTranscribing.value) return
 
   if (isRecording.value) {
     await stopRecording()
     return
   }
 
-  if (!asrWorker) {
-    // First click: lazy-init worker and start model loading (D-05)
-    downloadProgress.value = 0
-    asrWorker = new Worker(new URL('../workers/asr.worker.ts', import.meta.url), { type: 'module' })
-    asrWorker.onmessage = handleWorkerMessage
-    asrWorker.onerror = (event: ErrorEvent) => {
-      isLoadingModel.value = false
-      asrError.value = `Worker failed to load: ${event.message}`
-      asrWorker = null
-      pushToast('Worker initialization failed', 'error', -1)
-    }
-    asrWorker.postMessage({ type: 'load' })
+  if (!asr.isReady.value) {
+    // First click: lazy-init backend and start model loading (D-05)
     isLoadingModel.value = true
-    // Recording auto-starts when { status: 'ready' } arrives (D-06)
+    try {
+      await asr.init()
+      isLoadingModel.value = false
+    } catch (err: unknown) {
+      isLoadingModel.value = false
+      pushToast(String(err), 'error', -1)
+      return
+    }
+    // Auto-start recording after model is ready (D-06, Pitfall 2)
+    void startRecording()
     return
   }
 
-  // Subsequent clicks: worker already initialized and ready
-  if (workerReady) {
-    void startRecording()
-  }
+  // Subsequent clicks: backend already initialized and ready
+  void startRecording()
 }
 </script>

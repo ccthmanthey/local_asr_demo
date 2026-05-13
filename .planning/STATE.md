@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: In progress
-stopped_at: Phase 4 planned — ready to execute
-last_updated: "2026-05-13T19:30:00.000Z"
+stopped_at: Phase 4 context gathered
+last_updated: "2026-05-13T18:30:16.634Z"
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 11
-  completed_plans: 9
-  percent: 81
+  completed_plans: 10
+  percent: 91
 ---
 
 # Project State
@@ -67,12 +67,16 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - Two-path toggleRecording: first click lazy-inits Worker + waits for ready, subsequent clicks start recording directly (D-05/D-06) (02-02)
 - AUDIO-01/AUDIO-02 tests updated to reflect new two-path flow — getUserMedia only called after worker { status: ready } (02-02)
 - VTextarea stubbed in test-setup.ts to forward readonly prop as DOM attribute for test assertions (02-02)
+- AsrBackend.transcribe() accepts Blob per D-06; audio conversion (blobToFloat32Array) is backend-internal in BrowserAsrBackend (04-01)
+- addEventListener used instead of onmessage= to allow concurrent init/transcribe handlers on same worker (RESEARCH Pitfall 3) (04-01)
+- VITE_ASR_BACKEND ?? 'browser' default; createBackend factory throws for server/unknown values (T-04-01 mitigation) (04-01)
+- vi.stubEnv('VITE_ASR_BACKEND', '') stubs to empty string not undefined; factory test for "unset" must omit stub entirely so ?? kicks in (04-01)
 
 ## Last Session
 
-- **Timestamp:** 2026-05-13T12:42:00Z
-- **Stopped at:** Phase 4 context gathered
-- **Resume:** Phase 02 complete — ready for human verification or next phase
+- **Timestamp:** 2026-05-13T18:29:00Z
+- **Stopped at:** Completed 04-01-PLAN.md — AsrBackend abstraction layer with BrowserAsrBackend and createBackend factory
+- **Resume:** Phase 04 Plan 02 — useAsr composable and HomeView refactoring
 
 ---
 *Initialized: 2026-05-13*
@@ -82,3 +86,4 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 *01-03 executed: 2026-05-13*
 *02-01 executed: 2026-05-13*
 *02-02 executed: 2026-05-13*
+*04-01 executed: 2026-05-13*

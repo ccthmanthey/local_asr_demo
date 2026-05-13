@@ -21,6 +21,7 @@ function makeMockAsr() {
     backendInfo: ref({ type: 'browser' as const }),
     init: vi.fn().mockResolvedValue(undefined),
     transcribe: vi.fn().mockResolvedValue(undefined),
+    dispose: vi.fn(),
   }
 }
 

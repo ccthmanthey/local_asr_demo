@@ -24,7 +24,18 @@ export function useAsr() {
    * and error, awaits backend.init() with progress callback, then sets isReady and backendInfo.
    * Throws on failure after setting the error ref.
    */
+  /**
+   * Dispose the current backend (terminate worker, release resources).
+   * Resets isReady so the composable can be re-initialized.
+   */
+  function dispose(): void {
+    backend?.dispose()
+    backend = null
+    isReady.value = false
+  }
+
   async function init(): Promise<void> {
+    backend?.dispose() // clean up any previous backend before re-init
     backend = createBackend()
     progress.value = 0
     error.value = ''
@@ -71,5 +82,6 @@ export function useAsr() {
     backendInfo: readonly(backendInfo),
     init,
     transcribe,
+    dispose,
   }
 }

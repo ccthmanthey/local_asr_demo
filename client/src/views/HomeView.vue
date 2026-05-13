@@ -84,12 +84,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import LevelBars from '../components/LevelBars.vue'
 import { useAsr } from '../asr/useAsr'
 
 // ── ASR composable ──────────────────────────────────────────────────────────
 const asr = useAsr()
+
+// ── Cleanup on unmount ─────────────────────────────────────────────────────
+onBeforeUnmount(() => {
+  asr.dispose()
+  mediaStream?.getTracks().forEach(t => t.stop())
+  if (audioContext) void audioContext.close()
+})
 
 // ── Reactive state ──────────────────────────────────────────────────────────
 const isRecording = ref<boolean>(false)

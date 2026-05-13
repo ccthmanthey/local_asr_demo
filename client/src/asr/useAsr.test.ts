@@ -118,4 +118,30 @@ describe('ASR-04: useAsr composable', () => {
     expect(isRef(asr.error)).toBe(true)
     expect(isRef(asr.backendInfo)).toBe(true)
   })
+
+  it('dispose() calls backend.dispose and resets isReady', async () => {
+    const asr = useAsr()
+    await asr.init()
+    expect(asr.isReady.value).toBe(true)
+
+    asr.dispose()
+
+    expect(fakeBackend.dispose).toHaveBeenCalledTimes(1)
+    expect(asr.isReady.value).toBe(false)
+  })
+
+  it('calling init() twice disposes the first backend before creating a new one', async () => {
+    const firstBackend = fakeBackend
+    const asr = useAsr()
+    await asr.init()
+
+    // Create a new fake backend for the second init
+    const secondBackend = makeFakeBackend()
+    vi.mocked(createBackend).mockReturnValue(secondBackend)
+
+    await asr.init()
+
+    expect(firstBackend.dispose).toHaveBeenCalledTimes(1)
+    expect(createBackend).toHaveBeenCalledTimes(2)
+  })
 })

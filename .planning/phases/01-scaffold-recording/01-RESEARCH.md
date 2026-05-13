@@ -569,17 +569,19 @@ analyser.getByteFrequencyData(data)  // Values 0–255 per bin
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Vuetify 4 elevation scale change (0–5 vs 0–24)**
    - What we know: UI-SPEC specifies `elevation="4"` on `v-card`. Vuetify 4 simplified to 6 levels (0–5).
    - What's unclear: Does `elevation="4"` in Vuetify 4 use the simplified scale and render correctly, or is it clamped?
    - Recommendation: Test visually during Wave 0 verification; adjust to `elevation="3"` or `elevation="5"` if visual result is wrong. Both are valid MD3 elevations.
+   - **RESOLVED:** Proceed with `elevation="4"` as specified in UI-SPEC. Plan 01-04 (human verify, Step 2) confirms card elevation visually. Fallback to `elevation="3"` if rendering looks wrong.
 
 2. **Pinia vs local component state for Phase 1**
    - What we know: CONTEXT.md marks this as Claude's discretion. Phase 1 has a single view with 3 reactive properties (`isRecording`, `micDenied`, `analyserNode`).
    - What's unclear: Whether the executor prefers future-proofing with Pinia now or cleaner local state.
    - Recommendation: Use local `<script setup>` state in `HomeView.vue`. Phase 2 can introduce Pinia when cross-component state is needed.
+   - **RESOLVED:** Local `<script setup>` reactive state used per CONTEXT.md Discretion and this recommendation. No Pinia in Phase 1.
 
 ---
 

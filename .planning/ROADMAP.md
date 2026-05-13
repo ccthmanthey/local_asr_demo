@@ -21,14 +21,21 @@
 
 ### Phase 1: Scaffold & Recording
 
-**Goal:** A working Vue 3 + Vuetify 3 project with microphone recording that compiles, runs, and lets the user record audio — no ASR yet.
+**Goal:** A working Vue 3 + Vuetify 4 app with microphone recording that compiles, runs, and lets the user record audio — no ASR yet.
 **Mode:** mvp
 **Requirements:** AUDIO-01, AUDIO-02, AUDIO-03
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Wave 0 test stubs: vitest config, HomeView.test.ts (AUDIO-01, AUDIO-02), LevelBars.test.ts (AUDIO-03)
+- [ ] 01-02-PLAN.md — Monorepo scaffold: root package.json, client/ + server/ config files, all dependencies installed
+- [ ] 01-03-PLAN.md — Implementation: Vuetify plugin, App bootstrap, LevelBars component, HomeView recording UI
+- [ ] 01-04-PLAN.md — Human verify: visual check, mic recording, level bar animation, permission denial flow
 
 **Success Criteria:**
-1. `npm run dev` starts the app and it renders a Material Design 3 interface with a record button and a (empty) transcript label
-2. Clicking the button requests microphone permission; if denied, the app displays a clear explanation of why mic access is needed
-3. While recording is active, a visual indicator (waveform, level meter, or animated icon) confirms the mic is picking up audio
+1. `npm run dev` starts the app and it renders a Material Design 3 interface with a record button and 8 animated level bars
+2. Clicking the button requests microphone permission; if denied, the app displays a warning alert explaining why mic access is needed
+3. While recording is active, the 8 level bars animate with voice amplitude confirming the mic is picking up audio
 
 ---
 
@@ -92,3 +99,4 @@
 
 ---
 *Roadmap created: 2026-05-13*
+*Updated: 2026-05-13 — Phase 1 plans added*

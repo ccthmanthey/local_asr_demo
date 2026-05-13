@@ -51,7 +51,7 @@ Plans:
 - [x] 02-01-PLAN.md — Install @huggingface/transformers, configure Vite optimizeDeps, create ASR worker with PipelineSingleton and tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-02-PLAN.md — Integrate worker into HomeView: audio conversion, worker lifecycle, transcript v-textarea, all UI states and tests
+- [x] 02-02-PLAN.md — Integrate worker into HomeView: audio conversion, worker lifecycle, transcript v-textarea, all UI states and tests
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 02-03-PLAN.md — Human verify: end-to-end German and English transcription, UI responsiveness, model caching

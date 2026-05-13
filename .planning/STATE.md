@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: In progress
-stopped_at: 02-01 complete — ready for 02-02
-last_updated: "2026-05-13T12:32:32Z"
+stopped_at: 02-02 complete — full ASR integration in HomeView, two-path record flow, 29 tests passing
+last_updated: "2026-05-13T12:42:00Z"
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
-  percent: 71
+  completed_plans: 6
+  percent: 86
 ---
 
 # Project State
@@ -63,12 +63,16 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - env.allowLocalModels=false set at module scope in asr.worker.ts to prevent filesystem access in browser worker (T-02-02) (02-01)
 - No language parameter in transcriber call — auto-detect handles German and English (D-10/ASR-02) (02-01)
 - Load errors (pipeline init failures) caught and posted as { status: error, message } to prevent silent worker crashes (02-01)
+- Regular function (not arrow fn) used in vi.fn Worker constructor mock for Vitest 4 Reflect.construct compatibility (02-02)
+- Two-path toggleRecording: first click lazy-inits Worker + waits for ready, subsequent clicks start recording directly (D-05/D-06) (02-02)
+- AUDIO-01/AUDIO-02 tests updated to reflect new two-path flow — getUserMedia only called after worker { status: ready } (02-02)
+- VTextarea stubbed in test-setup.ts to forward readonly prop as DOM attribute for test assertions (02-02)
 
 ## Last Session
 
-- **Timestamp:** 2026-05-13T12:32:32Z
-- **Stopped at:** 02-01 complete — ASR worker infrastructure with PipelineSingleton, 6 unit tests, Vite optimizeDeps config
-- **Resume:** Execute 02-02-PLAN.md
+- **Timestamp:** 2026-05-13T12:42:00Z
+- **Stopped at:** 02-02 complete — full ASR integration in HomeView, two-path record flow, transcript display, 29 tests passing
+- **Resume:** Phase 02 complete — ready for human verification or next phase
 
 ---
 *Initialized: 2026-05-13*
@@ -77,3 +81,4 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 *01-02 executed: 2026-05-13*
 *01-03 executed: 2026-05-13*
 *02-01 executed: 2026-05-13*
+*02-02 executed: 2026-05-13*

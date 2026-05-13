@@ -22,7 +22,7 @@ Requirements for initial release. Each maps to a roadmap phase.
 
 ### UI / Display
 
-- [ ] **UI-01**: Transcribed text appears in a label or text area after recording stops
+- [x] **UI-01**: Transcribed text appears in a label or text area after recording stops
 - [ ] **UI-02**: Status toasts notify the user of recording start/stop, transcription completion, and errors
 - [ ] **UI-03**: A visible indicator (badge or label) confirms no audio or transcription data is sent to external servers
 
@@ -64,7 +64,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUDIO-03 | Phase 1 | Complete |
 | ASR-01 | Phase 2 | Complete |
 | ASR-02 | Phase 2 | Complete |
-| UI-01 | Phase 2 | Pending |
+| UI-01 | Phase 2 | Complete |
 | ASR-03 | Phase 3 | Pending |
 | UI-02 | Phase 3 | Pending |
 | UI-03 | Phase 3 | Pending |

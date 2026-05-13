@@ -96,7 +96,7 @@ Plans:
 - [x] 04-01-PLAN.md — AsrBackend interface, BrowserAsrBackend, createBackend factory, env.d.ts, .env.example, unit tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-02-PLAN.md — useAsr composable, HomeView refactor, test migration, BACKENDS.md documentation, human verification
+- [x] 04-02-PLAN.md — useAsr composable, HomeView refactor, test migration, BACKENDS.md documentation, human verification
 
 **Success Criteria:**
 1. A defined TypeScript interface (e.g., `AsrBackend`) decouples the UI from the `@huggingface/transformers` implementation — a different backend can be plugged in by implementing the interface

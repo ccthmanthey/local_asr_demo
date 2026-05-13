@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to execute
-stopped_at: Phase 2 UI-SPEC approved
-last_updated: "2026-05-13T12:27:18.321Z"
+status: In progress
+stopped_at: 02-01 complete — ready for 02-02
+last_updated: "2026-05-13T12:32:32Z"
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 7
-  completed_plans: 4
-  percent: 25
+  completed_plans: 5
+  percent: 71
 ---
 
 # Project State
@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-13)
 
 **Core value:** Prove that production-quality voice dictation (German + English) can run privately, entirely in the browser, with no external dependencies.
-**Current focus:** Phase 1 — Executing (01-01, 01-02, 01-03 complete; 01-04 next)
+**Current focus:** Phase 02 — whisper-integration
 
 ## Phase Progress
 
@@ -59,12 +59,16 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - VMain and VAlert stubbed in test-setup.ts — VMain needs layout provider, VAlert type prop not a DOM attribute
 - Reflect.construct patched in test-setup.ts — Vitest 4 changed behavior for vi.fn(arrowFn) with new operator (arrow fns cannot be constructors via Reflect.construct); patch falls back to calling arrow fn directly
 - getByteFrequencyData existence guard added to LevelBars.vue for mock-resilient rAF loop
+- handleMessage exported alongside self.addEventListener to enable direct test imports without a real Worker environment (02-01)
+- env.allowLocalModels=false set at module scope in asr.worker.ts to prevent filesystem access in browser worker (T-02-02) (02-01)
+- No language parameter in transcriber call — auto-detect handles German and English (D-10/ASR-02) (02-01)
+- Load errors (pipeline init failures) caught and posted as { status: error, message } to prevent silent worker crashes (02-01)
 
 ## Last Session
 
-- **Timestamp:** 2026-05-13T12:10:00Z
-- **Stopped at:** Phase 2 UI-SPEC approved
-- **Resume:** Execute 01-04-PLAN.md (Human verification checkpoint)
+- **Timestamp:** 2026-05-13T12:32:32Z
+- **Stopped at:** 02-01 complete — ASR worker infrastructure with PipelineSingleton, 6 unit tests, Vite optimizeDeps config
+- **Resume:** Execute 02-02-PLAN.md
 
 ---
 *Initialized: 2026-05-13*
@@ -72,3 +76,4 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 *01-01 executed: 2026-05-13*
 *01-02 executed: 2026-05-13*
 *01-03 executed: 2026-05-13*
+*02-01 executed: 2026-05-13*

@@ -11,7 +11,7 @@
 | # | Phase | Goal | Requirements | Success Criteria |
 |---|-------|------|--------------|------------------|
 | 1 | Scaffold & Recording | 2/4 | In Progress |  |
-| 2 | Whisper Integration | End-to-end: speak → transcribe → display | ASR-01, ASR-02, UI-01 | 3 |
+| 2 | Whisper Integration | 1/3 | In Progress|  |
 | 3 | UX Polish | Model download progress, toasts, privacy badge | ASR-03, UI-02, UI-03 | 3 |
 | 4 | Architecture Cleanup | Abstraction layer, server-swap seam, production readiness | ASR-04 | 2 |
 
@@ -44,11 +44,11 @@ Plans:
 **Goal:** Full end-to-end flow: user presses stop, and a real transcription (German or English) appears in the label.
 **Mode:** mvp
 **Requirements:** ASR-01, ASR-02, UI-01
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 02-01-PLAN.md — Install @huggingface/transformers, configure Vite optimizeDeps, create ASR worker with PipelineSingleton and tests
+- [x] 02-01-PLAN.md — Install @huggingface/transformers, configure Vite optimizeDeps, create ASR worker with PipelineSingleton and tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-02-PLAN.md — Integrate worker into HomeView: audio conversion, worker lifecycle, transcript v-textarea, all UI states and tests

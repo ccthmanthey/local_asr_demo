@@ -15,8 +15,8 @@ Requirements for initial release. Each maps to a roadmap phase.
 
 ### ASR Engine
 
-- [ ] **ASR-01**: Whisper model runs entirely in-browser via `@xenova/transformers` (ONNX in a Web Worker, no UI blocking)
-- [ ] **ASR-02**: Multilingual model handles German and English without manual language selection
+- [x] **ASR-01**: Whisper model runs entirely in-browser via `@xenova/transformers` (ONNX in a Web Worker, no UI blocking)
+- [x] **ASR-02**: Multilingual model handles German and English without manual language selection
 - [ ] **ASR-03**: Model download progress is shown to the user on first load; model is cached after download
 - [ ] **ASR-04**: ASR backend is accessed through an abstraction layer that allows swapping to a local Node.js/whisper.cpp server later
 
@@ -62,8 +62,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUDIO-01 | Phase 1 | Complete |
 | AUDIO-02 | Phase 1 | Complete |
 | AUDIO-03 | Phase 1 | Complete |
-| ASR-01 | Phase 2 | Pending |
-| ASR-02 | Phase 2 | Pending |
+| ASR-01 | Phase 2 | Complete |
+| ASR-02 | Phase 2 | Complete |
 | UI-01 | Phase 2 | Pending |
 | ASR-03 | Phase 3 | Pending |
 | UI-02 | Phase 3 | Pending |

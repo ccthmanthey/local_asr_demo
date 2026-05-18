@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 MVP** — Phases 1-4 (shipped 2026-05-13)
-- ◆ **v1.1 Docker Deployment** — Phase 5
+- ✅ **v1.1 Docker Deployment** — Phase 5 (shipped 2026-05-18)
 
 ## Phases
 
@@ -19,7 +19,7 @@
 
 ### v1.1 Docker Deployment
 
-- [ ] Phase 5: Docker Deployment — Containerize Vue app with Nginx for production deployment
+- [x] Phase 5: Docker Deployment — Containerize Vue app with Nginx for production deployment
 
 ## Phase 5: Docker Deployment
 
@@ -32,7 +32,7 @@
 Plans:
 - [x] 05-01-PLAN.md — Source code changes: router history mode + VITE_LOCAL_MODELS toggle + tests
 - [x] 05-02-PLAN.md — Docker infrastructure: Dockerfile, .dockerignore, nginx.conf, docker-compose.yml
-- [ ] 05-03-PLAN.md — Deployment documentation + end-to-end verification checkpoint
+- [x] 05-03-PLAN.md — Deployment documentation + end-to-end verification checkpoint
 
 **Success Criteria:**
 1. `docker compose up -d` startet den Stack und die App ist im Browser erreichbar
@@ -49,7 +49,7 @@ Plans:
 | 2. Whisper Integration | v1.0 | 3/3 | Complete | 2026-05-13 |
 | 3. UX Polish | v1.0 | 2/2 | Complete | 2026-05-13 |
 | 4. Architecture Cleanup | v1.0 | 2/2 | Complete | 2026-05-13 |
-| 5. Docker Deployment | v1.1 | 2/3 | In Progress|  |
+| 5. Docker Deployment | v1.1 | 3/3 | Complete | 2026-05-18 |
 
 ## Requirement Traceability
 
@@ -65,21 +65,22 @@ Plans:
 | UI-02 | Phase 3 | Status toasts | Complete |
 | UI-03 | Phase 3 | Privacy indicator | Complete |
 | ASR-04 | Phase 4 | Abstraction layer for backend swap | Complete |
-| DOCK-01 | Phase 5 | Multi-stage Dockerfile (Node Build + Nginx Serve) | Pending |
-| DOCK-02 | Phase 5 | .dockerignore | Pending |
-| DOCK-03 | Phase 5 | Build-Arg Konfiguration | Pending |
-| ORCH-01 | Phase 5 | docker-compose.yml | Pending |
-| ORCH-02 | Phase 5 | Health-Check | Pending |
-| NGINX-01 | Phase 5 | SPA History-Mode-Fallback | Pending |
-| NGINX-02 | Phase 5 | MIME-Types fur WASM/ONNX | Pending |
-| NGINX-03 | Phase 5 | Security Headers | Pending |
-| NGINX-04 | Phase 5 | Cache-Control fur gehashte Assets | Pending |
-| NGINX-05 | Phase 5 | Gzip-Kompression | Pending |
-| DOCS-01 | Phase 5 | Deployment-Dokumentation | Pending |
+| DOCK-01 | Phase 5 | Multi-stage Dockerfile (Node Build + Nginx Serve) | Complete |
+| DOCK-02 | Phase 5 | .dockerignore | Complete |
+| DOCK-03 | Phase 5 | Build-Arg Konfiguration | Complete |
+| ORCH-01 | Phase 5 | docker-compose.yml | Complete |
+| ORCH-02 | Phase 5 | Health-Check | Complete |
+| NGINX-01 | Phase 5 | SPA History-Mode-Fallback | Complete |
+| NGINX-02 | Phase 5 | MIME-Types fur WASM/ONNX | Complete |
+| NGINX-03 | Phase 5 | Security Headers | Complete |
+| NGINX-04 | Phase 5 | Cache-Control fur gehashte Assets | Complete |
+| NGINX-05 | Phase 5 | Gzip-Kompression | Complete |
+| DOCS-01 | Phase 5 | Deployment-Dokumentation | Complete |
 
-**Coverage:** 10/10 v1.0 requirements complete | 11/11 v1.1 requirements mapped
+**Coverage:** 10/10 v1.0 requirements complete | 11/11 v1.1 requirements complete
 
 ---
 *Roadmap created: 2026-05-13*
 *v1.0 MVP shipped: 2026-05-13*
 *v1.1 phases added: 2026-05-13*
+*v1.1 Docker Deployment shipped: 2026-05-18*

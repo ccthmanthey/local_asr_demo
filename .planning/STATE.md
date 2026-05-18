@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Docker Deployment
-status: executing
-stopped_at: 05-01 executed — router history mode + VITE_LOCAL_MODELS toggle + tests
-last_updated: "2026-05-18T06:18:25.452Z"
-last_activity: 2026-05-18 -- 05-01 executed (router history mode + VITE_LOCAL_MODELS + tests)
+status: complete
+stopped_at: 05-03 executed and operator-verified — Phase 5 complete
+last_updated: "2026-05-18T09:55:00.000Z"
+last_activity: 2026-05-18 -- Phase 5 complete (all 3 plans executed + operator verified)
 progress:
   total_phases: 1
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 3
+  percent: 100
 ---
 
 # Project State
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-13)
 
 **Core value:** Prove that production-quality voice dictation (German + English) can run privately, entirely in the browser, with no external dependencies.
-**Current focus:** Phase 05 — Docker Deployment
+**Current focus:** All milestones complete — v1.0 MVP and v1.1 Docker Deployment shipped.
 
 ## Phase Progress
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 5 | Docker Deployment | ● In Progress | 1/3 complete |
+| 5 | Docker Deployment | ✅ Complete | 3/3 complete |
 
 ## Decisions
 
@@ -66,12 +66,16 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - createWebHistory() replaces createWebHashHistory() in main.ts — enables nginx SPA fallback (try_files) for Docker deployment (D-01) (05-01)
 - VITE_LOCAL_MODELS conditional at module scope in asr.worker.ts — Vite replaces as string literal at build time; true=nginx local models, unset=HuggingFace CDN (D-08) (05-01)
 - vi.doMock + vi.resetModules + dynamic import pattern for per-test module re-evaluation with different env stubs in Vitest (05-01)
+- nginx add_header_inherit on does not propagate server-level headers in nginx 1.29.8; use expires directive (not add_header Cache-Control) in location blocks so server-level add_header directives are inherited (05-02+05-03)
+- onnxruntime-web 1.26.0-dev overwrites wasmPaths to jsdelivr CDN when crossOriginIsolated=true (COOP+COEP); fix: copy ORT WASM files to dist/wasm/ in Dockerfile and set env.backends.onnx.wasm.wasmPaths='/wasm/' in asr.worker.ts (05-03)
+- Docker healthcheck uses http://127.0.0.1/ (not localhost) — Alpine resolves localhost→::1 (IPv6) first; nginx must also listen [::]:80 for dual-stack (05-02)
+- CSP requires style-src 'unsafe-inline' and font-src data: for Vuetify 4 — Vuetify injects inline <style> for MD3 CSS custom properties and embeds Material Design Icons as data:font/woff2 URIs (05-02+05-03)
 
 ## Last Session
 
-- **Timestamp:** 2026-05-18T06:14:00Z
-- **Stopped at:** 05-01 executed — router history mode + VITE_LOCAL_MODELS toggle + tests
-- **Resume:** None
+- **Timestamp:** 2026-05-18T09:55:00Z
+- **Stopped at:** Phase 5 complete — all plans executed, operator verified transcription works
+- **Resume:** N/A — milestone complete
 
 ## Deferred Items
 
@@ -93,14 +97,17 @@ Items acknowledged and deferred at milestone close on 2026-05-13:
 *04-01 executed: 2026-05-13*
 *04-02 executed: 2026-05-13*
 *05-01 executed: 2026-05-18*
+*05-02 executed: 2026-05-18*
+*05-03 executed: 2026-05-18*
+*Phase 5 complete: 2026-05-18*
+*v1.1 Docker Deployment shipped: 2026-05-18*
 
 ## Current Position
 
-Phase: 05-docker-deployment
-Plan: 01 complete, 02 next
-Status: Executing
-Last activity: 2026-05-18 -- 05-01 executed (router history mode + VITE_LOCAL_MODELS + tests)
+Phase 5 complete. Milestone v1.1 shipped.
 
-## Operator Next Steps
-
-- Execute 05-02 (Dockerfile, nginx.conf, docker-compose.yml, .dockerignore)
+All planned requirements delivered:
+- DOCK-01/02/03: Multi-stage Dockerfile, .dockerignore, VITE_LOCAL_MODELS build ARG
+- ORCH-01/02: docker-compose.yml with healthcheck and restart policy
+- NGINX-01–05: SPA fallback, MIME types, security headers, cache control, gzip
+- DOCS-01: DEPLOYMENT.md in German with full operator instructions

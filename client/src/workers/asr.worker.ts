@@ -14,6 +14,15 @@ if (import.meta.env.VITE_LOCAL_MODELS === 'true') {
   // Worker fetches: https://huggingface.co/onnx-community/whisper-small/resolve/main/...
 }
 
+// Redirect onnxruntime-web WASM loader to our locally served files.
+// When crossOriginIsolated=true (COOP+COEP), onnxruntime-web overwrites wasmPaths
+// to a jsdelivr CDN URL for ort-wasm-simd-threaded.asyncify.{wasm,mjs} — both
+// blocked by connect-src/script-src 'self' CSP. /wasm/ is populated during
+// Docker build by copying files from node_modules/onnxruntime-web/dist/.
+if (env.backends?.onnx?.wasm) {
+  env.backends.onnx.wasm.wasmPaths = '/wasm/'
+}
+
 type Transcriber = (audio: Float32Array, options?: Record<string, unknown>) => Promise<{ text: string }>
 
 // Main -> Worker message types
@@ -75,6 +84,7 @@ export class PipelineSingleton {
 }
 
 const fileProgress = new Map<string, { loaded: number; total: number }>()
+let lastReportedPct = 0
 
 function aggregateProgress(x: { status: string; file?: string; loaded?: number; total?: number }): void {
   self.postMessage(x)
@@ -86,7 +96,9 @@ function aggregateProgress(x: { status: string; file?: string; loaded?: number; 
       totalLoaded += entry.loaded
       totalSize += entry.total
     }
-    const pct = totalSize > 0 ? (totalLoaded / totalSize) * 100 : 0
+    const rawPct = totalSize > 0 ? (totalLoaded / totalSize) * 100 : 0
+    const pct = Math.max(lastReportedPct, rawPct)
+    lastReportedPct = pct
     self.postMessage({
       status: 'progress_total',
       name: 'model',
@@ -102,6 +114,7 @@ export async function handleMessage(event: MessageEvent<WorkerInMessage>): Promi
 
   if (type === 'load') {
     fileProgress.clear()
+    lastReportedPct = 0
     try {
       await PipelineSingleton.getInstance((x) => {
         aggregateProgress(x as { status: string; file?: string; loaded?: number; total?: number })

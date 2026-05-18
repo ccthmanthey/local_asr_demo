@@ -6,7 +6,7 @@ const mockPipeline = vi.fn().mockResolvedValue(mockTranscriber)
 
 vi.mock('@huggingface/transformers', () => ({
   pipeline: mockPipeline,
-  env: { allowLocalModels: true },
+  env: { allowLocalModels: true, backends: { onnx: { wasm: {} } } },
 }))
 
 // Import after mocking
@@ -145,7 +145,7 @@ describe('VITE_LOCAL_MODELS env toggle', () => {
     vi.stubEnv('VITE_LOCAL_MODELS', 'true')
 
     // Fresh mutable env object to observe mutations made by the worker module
-    const mockEnv: Record<string, unknown> = { allowLocalModels: false, allowRemoteModels: true }
+    const mockEnv: Record<string, unknown> = { allowLocalModels: false, allowRemoteModels: true, backends: { onnx: { wasm: {} } } }
     const localMockPipeline = vi.fn().mockResolvedValue(vi.fn())
     vi.doMock('@huggingface/transformers', () => ({ pipeline: localMockPipeline, env: mockEnv }))
 
@@ -163,7 +163,7 @@ describe('VITE_LOCAL_MODELS env toggle', () => {
     // Do NOT stub VITE_LOCAL_MODELS — leave it absent so the else branch runs
     vi.unstubAllEnvs()
 
-    const mockEnv: Record<string, unknown> = { allowLocalModels: true, allowRemoteModels: true }
+    const mockEnv: Record<string, unknown> = { allowLocalModels: true, allowRemoteModels: true, backends: { onnx: { wasm: {} } } }
     const localMockPipeline = vi.fn().mockResolvedValue(vi.fn())
     vi.doMock('@huggingface/transformers', () => ({ pipeline: localMockPipeline, env: mockEnv }))
 

@@ -12,6 +12,17 @@ ENV VITE_LOCAL_MODELS=$VITE_LOCAL_MODELS
 
 RUN npm run build
 
+# Copy ORT WASM files to a fixed path so onnxruntime-web can load them locally
+# instead of fetching from the jsdelivr CDN when crossOriginIsolated=true (COOP+COEP).
+# Only the non-JSEP/JSPI threaded-SIMD variants are needed for WASM backend.
+RUN mkdir -p dist/wasm && \
+    find node_modules/onnxruntime-web/dist \
+        \( -name "ort-wasm-simd-threaded.mjs" \
+        -o -name "ort-wasm-simd-threaded.wasm" \
+        -o -name "ort-wasm-simd-threaded.asyncify.mjs" \
+        -o -name "ort-wasm-simd-threaded.asyncify.wasm" \) \
+        -exec cp {} dist/wasm/ \;
+
 # ── Stage 2: Download Whisper ONNX model files ───────────────────────────────
 FROM alpine:3.20 AS models
 

@@ -153,13 +153,14 @@ curl -sI http://localhost:8080/models/onnx-community/whisper-small/config.json
 
 Erwartet: `HTTP/1.1 200 OK` mit `Content-Type: application/json`
 
-### Cache-Header fuer statische Assets
+### ONNX-Runtime WASM-Dateien (lokal)
 
 ```bash
-# Hashed Assets (JS/CSS) — sollen unveraenderlich gecacht werden
-curl -sI http://localhost:8080/assets/ | grep Cache-Control
-# Erwartet: public, max-age=31536000, immutable
+curl -sI http://localhost:8080/wasm/ort-wasm-simd-threaded.asyncify.wasm | grep -E "Content-Type|Cross-Origin"
 ```
+
+Erwartet: `Content-Type: application/wasm` und COEP-Header — die ONNX-Runtime-WASM-Dateien
+werden lokal aus dem Container geladen, nicht von externen CDNs (jsDelivr).
 
 ---
 

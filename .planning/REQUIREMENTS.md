@@ -9,22 +9,22 @@ Requirements for Docker Deployment milestone. Each maps to roadmap phases.
 
 ### Container Build
 
-- [ ] **DOCK-01**: Multi-stage Dockerfile baut die Vue-App mit Node und serviert den Output mit Nginx
-- [ ] **DOCK-02**: .dockerignore schließt node_modules, .git, und Build-Artefakte vom Context aus
+- [x] **DOCK-01**: Multi-stage Dockerfile baut die Vue-App mit Node und serviert den Output mit Nginx
+- [x] **DOCK-02**: .dockerignore schließt node_modules, .git, und Build-Artefakte vom Context aus
 - [x] **DOCK-03**: Build-Args erlauben umgebungsspezifische Konfiguration (z.B. Base-URL)
 
 ### Orchestrierung
 
-- [ ] **ORCH-01**: docker-compose.yml startet den Stack mit einem Befehl
-- [ ] **ORCH-02**: Health-Check prüft die Erreichbarkeit des Nginx-Servers
+- [x] **ORCH-01**: docker-compose.yml startet den Stack mit einem Befehl
+- [x] **ORCH-02**: Health-Check prüft die Erreichbarkeit des Nginx-Servers
 
 ### Web-Server
 
-- [ ] **NGINX-01**: Nginx leitet alle Routen auf index.html um (SPA History-Mode-Fallback)
-- [ ] **NGINX-02**: MIME-Types für WASM- und ONNX-Dateien sind korrekt konfiguriert
-- [ ] **NGINX-03**: Security Headers sind gesetzt (CSP, X-Frame-Options, X-Content-Type-Options)
-- [ ] **NGINX-04**: Gehashte statische Assets werden mit langem Cache-Control ausgeliefert
-- [ ] **NGINX-05**: Gzip-Kompression ist für Text-basierte Assets aktiviert
+- [x] **NGINX-01**: Nginx leitet alle Routen auf index.html um (SPA History-Mode-Fallback)
+- [x] **NGINX-02**: MIME-Types für WASM- und ONNX-Dateien sind korrekt konfiguriert
+- [x] **NGINX-03**: Security Headers sind gesetzt (CSP, X-Frame-Options, X-Content-Type-Options)
+- [x] **NGINX-04**: Gehashte statische Assets werden mit langem Cache-Control ausgeliefert
+- [x] **NGINX-05**: Gzip-Kompression ist für Text-basierte Assets aktiviert
 
 ### Dokumentation
 
@@ -52,16 +52,16 @@ Deferred to future releases.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DOCK-01 | Phase 5 | Pending |
-| DOCK-02 | Phase 5 | Pending |
+| DOCK-01 | Phase 5 | Complete |
+| DOCK-02 | Phase 5 | Complete |
 | DOCK-03 | Phase 5 | Complete |
-| ORCH-01 | Phase 5 | Pending |
-| ORCH-02 | Phase 5 | Pending |
-| NGINX-01 | Phase 5 | Pending |
-| NGINX-02 | Phase 5 | Pending |
-| NGINX-03 | Phase 5 | Pending |
-| NGINX-04 | Phase 5 | Pending |
-| NGINX-05 | Phase 5 | Pending |
+| ORCH-01 | Phase 5 | Complete |
+| ORCH-02 | Phase 5 | Complete |
+| NGINX-01 | Phase 5 | Complete |
+| NGINX-02 | Phase 5 | Complete |
+| NGINX-03 | Phase 5 | Complete |
+| NGINX-04 | Phase 5 | Complete |
+| NGINX-05 | Phase 5 | Complete |
 | DOCS-01 | Phase 5 | Pending |
 
 **Coverage:**

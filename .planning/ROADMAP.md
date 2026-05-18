@@ -27,11 +27,11 @@
 
 **Requirements:** DOCK-01, DOCK-02, DOCK-03, ORCH-01, ORCH-02, NGINX-01, NGINX-02, NGINX-03, NGINX-04, NGINX-05, DOCS-01
 
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans:
 - [x] 05-01-PLAN.md — Source code changes: router history mode + VITE_LOCAL_MODELS toggle + tests
-- [ ] 05-02-PLAN.md — Docker infrastructure: Dockerfile, .dockerignore, nginx.conf, docker-compose.yml
+- [x] 05-02-PLAN.md — Docker infrastructure: Dockerfile, .dockerignore, nginx.conf, docker-compose.yml
 - [ ] 05-03-PLAN.md — Deployment documentation + end-to-end verification checkpoint
 
 **Success Criteria:**
@@ -49,7 +49,7 @@ Plans:
 | 2. Whisper Integration | v1.0 | 3/3 | Complete | 2026-05-13 |
 | 3. UX Polish | v1.0 | 2/2 | Complete | 2026-05-13 |
 | 4. Architecture Cleanup | v1.0 | 2/2 | Complete | 2026-05-13 |
-| 5. Docker Deployment | v1.1 | 1/3 | In Progress|  |
+| 5. Docker Deployment | v1.1 | 2/3 | In Progress|  |
 
 ## Requirement Traceability
 

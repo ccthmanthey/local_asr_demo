@@ -1,6 +1,18 @@
 import { pipeline, env } from '@huggingface/transformers'
 
-env.allowLocalModels = false
+// Build-time toggle baked in by Vite (not a runtime env var).
+// Production (Docker): VITE_LOCAL_MODELS=true is passed as a build ARG → models served from /models/.
+// Dev: VITE_LOCAL_MODELS is unset → models fetched from HuggingFace CDN.
+if (import.meta.env.VITE_LOCAL_MODELS === 'true') {
+  env.allowLocalModels = true
+  env.allowRemoteModels = false
+  // env.localModelPath remains '/models/' (library default in browser context).
+  // Worker fetches: GET /models/onnx-community/whisper-small/onnx/encoder_model.onnx
+} else {
+  env.allowLocalModels = false
+  // env.allowRemoteModels = true (library default)
+  // Worker fetches: https://huggingface.co/onnx-community/whisper-small/resolve/main/...
+}
 
 type Transcriber = (audio: Float32Array, options?: Record<string, unknown>) => Promise<{ text: string }>
 

@@ -4,14 +4,14 @@ milestone: v1.1
 milestone_name: Docker Deployment
 status: executing
 stopped_at: Phase 5 context gathered
-last_updated: "2026-05-13T20:31:13.991Z"
+last_updated: "2026-05-18T06:14:50.873Z"
 last_activity: 2026-05-13 -- Phase 05 planning complete
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 33
 ---
 
 # Project State
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 
 | Phase | Name | Status | Plans |
 |-------|------|--------|-------|
-| 5 | Docker Deployment | ○ Pending | — |
+| 5 | Docker Deployment | ● In Progress | 1/3 complete |
 
 ## Decisions
 
@@ -63,12 +63,15 @@ See: .planning/PROJECT.md (updated 2026-05-13)
 - isTranscriptVisible stays as local ref in HomeView — set to true after asr.transcribe() resolves (04-02)
 - HomeView tests mock vi.mock('../asr/useAsr') boundary returning plain writable refs (not readonly()) for direct test control (04-02)
 - transcribe() in useAsr.ts does not re-throw — sets error.value; HomeView stopRecording onstop handles toast feedback (04-02)
+- createWebHistory() replaces createWebHashHistory() in main.ts — enables nginx SPA fallback (try_files) for Docker deployment (D-01) (05-01)
+- VITE_LOCAL_MODELS conditional at module scope in asr.worker.ts — Vite replaces as string literal at build time; true=nginx local models, unset=HuggingFace CDN (D-08) (05-01)
+- vi.doMock + vi.resetModules + dynamic import pattern for per-test module re-evaluation with different env stubs in Vitest (05-01)
 
 ## Last Session
 
-- **Timestamp:** 2026-05-13T19:05:00Z
-- **Stopped at:** Phase 5 context gathered
-- **Resume:** None — all phases and plans complete
+- **Timestamp:** 2026-05-18T06:14:00Z
+- **Stopped at:** 05-01 executed — router history mode + VITE_LOCAL_MODELS toggle + tests
+- **Resume:** None
 
 ## Deferred Items
 
@@ -89,14 +92,15 @@ Items acknowledged and deferred at milestone close on 2026-05-13:
 *02-02 executed: 2026-05-13*
 *04-01 executed: 2026-05-13*
 *04-02 executed: 2026-05-13*
+*05-01 executed: 2026-05-18*
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Ready to execute
-Last activity: 2026-05-13 -- Phase 05 planning complete
+Phase: 05-docker-deployment
+Plan: 01 complete, 02 next
+Status: Executing
+Last activity: 2026-05-18 -- 05-01 executed (router history mode + VITE_LOCAL_MODELS + tests)
 
 ## Operator Next Steps
 
-- Plan Phase 5 with /gsd-plan-phase 5
+- Execute 05-02 (Dockerfile, nginx.conf, docker-compose.yml, .dockerignore)

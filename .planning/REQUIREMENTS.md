@@ -11,7 +11,7 @@ Requirements for Docker Deployment milestone. Each maps to roadmap phases.
 
 - [ ] **DOCK-01**: Multi-stage Dockerfile baut die Vue-App mit Node und serviert den Output mit Nginx
 - [ ] **DOCK-02**: .dockerignore schließt node_modules, .git, und Build-Artefakte vom Context aus
-- [ ] **DOCK-03**: Build-Args erlauben umgebungsspezifische Konfiguration (z.B. Base-URL)
+- [x] **DOCK-03**: Build-Args erlauben umgebungsspezifische Konfiguration (z.B. Base-URL)
 
 ### Orchestrierung
 
@@ -54,7 +54,7 @@ Deferred to future releases.
 |-------------|-------|--------|
 | DOCK-01 | Phase 5 | Pending |
 | DOCK-02 | Phase 5 | Pending |
-| DOCK-03 | Phase 5 | Pending |
+| DOCK-03 | Phase 5 | Complete |
 | ORCH-01 | Phase 5 | Pending |
 | ORCH-02 | Phase 5 | Pending |
 | NGINX-01 | Phase 5 | Pending |

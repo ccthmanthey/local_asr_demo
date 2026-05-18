@@ -114,15 +114,22 @@ describe('ASR-04: BrowserAsrBackend', () => {
     expect(backend.isReady()).toBe(true)
   })
 
-  it('init() calls onProgress with rounded percentage on progress_total events', async () => {
+  it('init() calls onProgress with LoadProgress on initiate, progress, and done events', async () => {
     const onProgress = vi.fn()
     const initPromise = backend.init(onProgress)
 
-    dispatchWorkerMessage({ status: 'progress_total', name: 'model', progress: 64.7, loaded: 0, total: 0 })
+    dispatchWorkerMessage({ status: 'initiate', name: 'model', file: 'onnx-community/whisper-small/onnx/encoder_model.fp32.onnx' })
+    dispatchWorkerMessage({ status: 'progress', name: 'model', file: 'onnx-community/whisper-small/onnx/encoder_model.fp32.onnx', progress: 64.7, loaded: 0, total: 0 })
+    dispatchWorkerMessage({ status: 'done', name: 'model', file: 'onnx-community/whisper-small/onnx/encoder_model.fp32.onnx' })
     dispatchWorkerMessage({ status: 'ready', device: 'wasm' })
     await initPromise
 
-    expect(onProgress).toHaveBeenCalledWith(65)
+    // initiate: filesTotal increments
+    expect(onProgress).toHaveBeenNthCalledWith(1, { filesLoaded: 0, filesTotal: 1, currentFile: '', currentPct: 0 })
+    // progress: currentFile becomes basename, currentPct rounded
+    expect(onProgress).toHaveBeenNthCalledWith(2, { filesLoaded: 0, filesTotal: 1, currentFile: 'encoder_model.fp32.onnx', currentPct: 65 })
+    // done: filesLoaded increments
+    expect(onProgress).toHaveBeenNthCalledWith(3, { filesLoaded: 1, filesTotal: 1, currentFile: 'encoder_model.fp32.onnx', currentPct: 65 })
   })
 
   it('init() rejects with an Error when worker posts { status: "error", message }', async () => {

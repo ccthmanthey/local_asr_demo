@@ -1,5 +1,5 @@
 import { ref, readonly } from 'vue'
-import type { AsrBackend, BackendInfo } from './types'
+import type { AsrBackend, BackendInfo, LoadProgress } from './types'
 import { createBackend } from './create-backend'
 
 /**
@@ -12,7 +12,7 @@ export function useAsr() {
   const isReady = ref<boolean>(false)
   const isTranscribing = ref<boolean>(false)
   const transcript = ref<string>('')
-  const progress = ref<number>(0)
+  const loadProgress = ref<LoadProgress | null>(null)
   const error = ref<string>('')
   const backendInfo = ref<BackendInfo>({ type: 'browser' })
 
@@ -37,11 +37,11 @@ export function useAsr() {
   async function init(): Promise<void> {
     backend?.dispose() // clean up any previous backend before re-init
     backend = createBackend()
-    progress.value = 0
+    loadProgress.value = null
     error.value = ''
     try {
-      await backend.init((pct) => {
-        progress.value = pct
+      await backend.init((p) => {
+        loadProgress.value = p
       })
       isReady.value = true
       backendInfo.value = backend.info
@@ -78,7 +78,7 @@ export function useAsr() {
     isReady: readonly(isReady),
     isTranscribing: readonly(isTranscribing),
     transcript: readonly(transcript),
-    progress: readonly(progress),
+    loadProgress: readonly(loadProgress),
     error: readonly(error),
     backendInfo: readonly(backendInfo),
     init,

@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ref } from 'vue'
+import type { LoadProgress } from '../asr/types'
 import HomeView from './HomeView.vue'
 
 // Mock the useAsr module so HomeView never touches the real backend or Web Worker
@@ -16,7 +17,7 @@ function makeMockAsr() {
     isReady: ref(false),
     isTranscribing: ref(false),
     transcript: ref(''),
-    progress: ref(0),
+    loadProgress: ref<LoadProgress | null>(null),
     error: ref(''),
     backendInfo: ref({ type: 'browser' as const }),
     init: vi.fn().mockResolvedValue(undefined),
@@ -326,11 +327,11 @@ describe('ASR-03: model download progress', () => {
     expect(wrapper.find('.v-progress-linear').exists()).toBe(true)
   })
 
-  it('Test ASR-03-2: asr.progress.value updates to 64 during model load', async () => {
-    mockAsr.init.mockImplementation(async (onProgress?: (pct: number) => void) => {
-      mockAsr.progress.value = 64
+  it('Test ASR-03-2: asr.loadProgress.value is set during model load', async () => {
+    const progress: LoadProgress = { filesLoaded: 1, filesTotal: 3, currentFile: 'encoder_model.fp32.onnx', currentPct: 64 }
+    mockAsr.init.mockImplementation(async () => {
+      mockAsr.loadProgress.value = progress
       mockAsr.isReady.value = true
-      void onProgress
     })
 
     window.AudioContext = vi.fn(function () {
@@ -352,18 +353,15 @@ describe('ASR-03: model download progress', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
 
-    expect(mockAsr.progress.value).toBe(64)
+    expect(mockAsr.loadProgress.value?.currentPct).toBe(64)
   })
 
-  it('Test ASR-03-3: downloadProgress (asr.progress) resets to 0 on new init', async () => {
-    // When init is called, the composable resets progress.value = 0 (tested in useAsr.test.ts)
-    // HomeView test: clicking record when not ready calls init(), which resets progress
-    mockAsr.progress.value = 50
+  it('Test ASR-03-3: loadProgress resets to null on new init', async () => {
+    mockAsr.loadProgress.value = { filesLoaded: 2, filesTotal: 3, currentFile: 'old.onnx', currentPct: 50 }
     mockAsr.isReady.value = false
 
-    // init sets progress to 0 then loads
     mockAsr.init.mockImplementation(async () => {
-      mockAsr.progress.value = 0
+      mockAsr.loadProgress.value = null
       mockAsr.isReady.value = true
     })
 
@@ -386,7 +384,7 @@ describe('ASR-03: model download progress', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
     await wrapper.vm.$nextTick()
 
-    expect(mockAsr.progress.value).toBe(0)
+    expect(mockAsr.loadProgress.value).toBeNull()
   })
 })
 

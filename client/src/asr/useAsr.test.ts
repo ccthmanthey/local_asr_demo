@@ -42,16 +42,16 @@ describe('ASR-04: useAsr composable', () => {
     expect(asr.isReady.value).toBe(true)
   })
 
-  it('init() updates progress ref via onProgress callback', async () => {
-    // Override init to call its onProgress argument with 50
-    fakeBackend.init.mockImplementation(async (onProgress: (pct: number) => void) => {
-      onProgress(50)
+  it('init() updates loadProgress ref via onProgress callback', async () => {
+    const progress = { filesLoaded: 1, filesTotal: 3, currentFile: 'encoder_model.fp32.onnx', currentPct: 50 }
+    fakeBackend.init.mockImplementation(async (onProgress: (p: typeof progress) => void) => {
+      onProgress(progress)
     })
 
     const asr = useAsr()
     await asr.init()
 
-    expect(asr.progress.value).toBe(50)
+    expect(asr.loadProgress.value).toEqual(progress)
   })
 
   it('init() sets error ref on failure and re-throws', async () => {
@@ -114,7 +114,7 @@ describe('ASR-04: useAsr composable', () => {
     expect(isRef(asr.isReady)).toBe(true)
     expect(isRef(asr.isTranscribing)).toBe(true)
     expect(isRef(asr.transcript)).toBe(true)
-    expect(isRef(asr.progress)).toBe(true)
+    expect(isRef(asr.loadProgress)).toBe(true)
     expect(isRef(asr.error)).toBe(true)
     expect(isRef(asr.backendInfo)).toBe(true)
   })

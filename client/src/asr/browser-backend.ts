@@ -1,4 +1,4 @@
-import type { AsrBackend, BackendInfo } from './types'
+import type { AsrBackend, BackendInfo, LoadProgress } from './types'
 
 /**
  * In-browser ASR backend that wraps the existing Web Worker running
@@ -23,7 +23,7 @@ export class BrowserAsrBackend implements AsrBackend {
    * via onProgress. Uses addEventListener (not onmessage=) to avoid handler
    * conflicts (RESEARCH.md Pitfall 3).
    */
-  init(onProgress: (percent: number) => void): Promise<void> {
+  init(onProgress: (p: LoadProgress) => void): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       try {
         this.worker = new Worker(
@@ -40,17 +40,36 @@ export class BrowserAsrBackend implements AsrBackend {
         reject(new Error('Model loading timed out after 120s'))
       }, 120_000)
 
+      let filesTotal = 0
+      let filesLoaded = 0
+      let currentFile = ''
+      let currentPct = 0
+
       const handler = (event: MessageEvent) => {
         const data = event.data as {
           status: string
+          file?: string
           progress?: number
           device?: 'webgpu' | 'wasm'
           message?: string
         }
 
-        // Aggregate progress for the progress bar (D-02)
-        if (data.status === 'progress_total') {
-          onProgress(Math.round(data.progress ?? 0))
+        if (data.status === 'initiate' && data.file) {
+          filesTotal++
+          onProgress({ filesLoaded, filesTotal, currentFile, currentPct })
+          return
+        }
+
+        if (data.status === 'progress' && data.file && data.progress != null) {
+          currentFile = data.file.split('/').pop() ?? data.file
+          currentPct = Math.round(data.progress)
+          onProgress({ filesLoaded, filesTotal, currentFile, currentPct })
+          return
+        }
+
+        if (data.status === 'done') {
+          filesLoaded++
+          onProgress({ filesLoaded, filesTotal, currentFile, currentPct })
           return
         }
 
@@ -64,8 +83,7 @@ export class BrowserAsrBackend implements AsrBackend {
           return
         }
 
-        // Library-level events (initiate, download, done, ready without device) — ignore
-        if (['initiate', 'download', 'done'].includes(data.status)) { return }
+        if (data.status === 'download') { return }
         if (data.status === 'ready' && !('device' in data)) { return }
 
         if (data.status === 'error') {

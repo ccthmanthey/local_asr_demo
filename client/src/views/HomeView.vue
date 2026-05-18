@@ -10,10 +10,15 @@
               <p v-if="isRecording" class="text-body-2 text-medium-emphasis">Listening...</p>
               <div v-if="isLoadingModel" class="w-100">
                 <p class="text-body-2 text-medium-emphasis mb-1">
-                  Loading model{{ asr.progress.value > 0 ? `... ${asr.progress.value}%` : '...' }}
+                  Loading model{{ asr.loadProgress.value
+                    ? ` (${asr.loadProgress.value.filesLoaded} of ${asr.loadProgress.value.filesTotal} files)`
+                    : '...' }}
+                </p>
+                <p v-if="asr.loadProgress.value?.currentFile" class="text-caption text-disabled mb-1" style="word-break: break-all">
+                  {{ asr.loadProgress.value.currentFile }}
                 </p>
                 <v-progress-linear
-                  :model-value="asr.progress.value"
+                  :model-value="asr.loadProgress.value?.currentPct ?? 0"
                   color="primary"
                   bg-color="surface-variant"
                   rounded

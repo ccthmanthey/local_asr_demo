@@ -35,7 +35,6 @@ export type WorkerOutMessage =
   | { status: 'initiate'; name: string; file: string }
   | { status: 'download'; name: string; file: string }
   | { status: 'progress'; name: string; file: string; progress: number; loaded: number; total: number }
-  | { status: 'progress_total'; name: string; progress: number; loaded: number; total: number }
   | { status: 'done'; name: string; file: string }
   | { status: 'ready'; device: 'webgpu' | 'wasm' }
   | { status: 'complete'; text: string }
@@ -83,41 +82,13 @@ export class PipelineSingleton {
   }
 }
 
-const fileProgress = new Map<string, { loaded: number; total: number }>()
-let lastReportedPct = 0
-
-function aggregateProgress(x: { status: string; file?: string; loaded?: number; total?: number }): void {
-  self.postMessage(x)
-  if (x.status === 'progress' && x.file && x.loaded != null && x.total != null) {
-    fileProgress.set(x.file, { loaded: x.loaded, total: x.total })
-    let totalLoaded = 0
-    let totalSize = 0
-    for (const entry of fileProgress.values()) {
-      totalLoaded += entry.loaded
-      totalSize += entry.total
-    }
-    const rawPct = totalSize > 0 ? (totalLoaded / totalSize) * 100 : 0
-    const pct = Math.max(lastReportedPct, rawPct)
-    lastReportedPct = pct
-    self.postMessage({
-      status: 'progress_total',
-      name: 'model',
-      progress: pct,
-      loaded: totalLoaded,
-      total: totalSize,
-    } satisfies WorkerOutMessage)
-  }
-}
-
 export async function handleMessage(event: MessageEvent<WorkerInMessage>): Promise<void> {
   const { type } = event.data
 
   if (type === 'load') {
-    fileProgress.clear()
-    lastReportedPct = 0
     try {
       await PipelineSingleton.getInstance((x) => {
-        aggregateProgress(x as { status: string; file?: string; loaded?: number; total?: number })
+        self.postMessage(x)
       })
       self.postMessage({ status: 'ready', device: PipelineSingleton.device } satisfies WorkerOutMessage)
     } catch (err: unknown) {

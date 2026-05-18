@@ -131,3 +131,46 @@ describe('ASR-02: worker message routing', () => {
     expect(promise1).toBe(promise2)
   })
 })
+
+describe('VITE_LOCAL_MODELS env toggle', () => {
+  beforeEach(() => {
+    // Reset module registry so each test gets a fresh evaluation of asr.worker.ts
+    vi.resetModules()
+    // Restore any env stubs from previous tests
+    vi.unstubAllEnvs()
+  })
+
+  it('sets env.allowLocalModels=true and env.allowRemoteModels=false when VITE_LOCAL_MODELS is "true"', async () => {
+    // Stub the build-time env var before module import
+    vi.stubEnv('VITE_LOCAL_MODELS', 'true')
+
+    // Fresh mutable env object to observe mutations made by the worker module
+    const mockEnv: Record<string, unknown> = { allowLocalModels: false, allowRemoteModels: true }
+    const localMockPipeline = vi.fn().mockResolvedValue(vi.fn())
+    vi.doMock('@huggingface/transformers', () => ({ pipeline: localMockPipeline, env: mockEnv }))
+
+    // Also stub self so the module's self.addEventListener call does not throw
+    vi.stubGlobal('self', { postMessage: vi.fn(), addEventListener: vi.fn() })
+
+    // Dynamic import triggers module-level conditional code with the stubbed env
+    await import('./asr.worker')
+
+    expect(mockEnv.allowLocalModels).toBe(true)
+    expect(mockEnv.allowRemoteModels).toBe(false)
+  })
+
+  it('sets env.allowLocalModels=false when VITE_LOCAL_MODELS is unset', async () => {
+    // Do NOT stub VITE_LOCAL_MODELS — leave it absent so the else branch runs
+    vi.unstubAllEnvs()
+
+    const mockEnv: Record<string, unknown> = { allowLocalModels: true, allowRemoteModels: true }
+    const localMockPipeline = vi.fn().mockResolvedValue(vi.fn())
+    vi.doMock('@huggingface/transformers', () => ({ pipeline: localMockPipeline, env: mockEnv }))
+
+    vi.stubGlobal('self', { postMessage: vi.fn(), addEventListener: vi.fn() })
+
+    await import('./asr.worker')
+
+    expect(mockEnv.allowLocalModels).toBe(false)
+  })
+})
